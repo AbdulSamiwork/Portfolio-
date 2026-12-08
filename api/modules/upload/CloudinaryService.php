@@ -15,15 +15,15 @@ class CloudinaryService
         }
 
         EnvLoader::load();
-        $cloudName = EnvLoader::get('CLOUDINARY_CLOUD_NAME', 'topin8es');
-        $uploadPreset = EnvLoader::get('CLOUDINARY_UPLOAD_PRESET', 'portfolio_uploads');
+        $cloudName = EnvLoader::get('CLOUDINARY_CLOUD_NAME', '');
+        $uploadPreset = EnvLoader::get('CLOUDINARY_UPLOAD_PRESET', '');
 
         if (empty($cloudName) || empty($uploadPreset)) {
             error_log('[CloudinaryService] Missing cloud name or upload preset in environment');
             return null;
         }
 
-        // 'auto' resource type handles images, webp, and pdfs properly
+        // 'auto' routes images, documents, and video uploads to the correct Cloudinary resource type.
         $resourceType = 'auto';
         $url = "https://api.cloudinary.com/v1_1/{$cloudName}/{$resourceType}/upload";
 
@@ -31,6 +31,8 @@ class CloudinaryService
             'image/jpeg'      => 'jpg',
             'image/png'       => 'png',
             'image/webp'      => 'webp',
+            'video/mp4'       => 'mp4',
+            'video/webm'      => 'webm',
             'application/pdf' => 'pdf'
         ];
         $ext = $mimeToExt[$mimeType] ?? 'bin';
@@ -51,8 +53,9 @@ class CloudinaryService
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $postFields,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 30,
-            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_TIMEOUT        => 120,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ]);
 
         $response = curl_exec($ch);

@@ -24,7 +24,7 @@ export default function SettingsTab({
           <h3 style={{ fontSize: '1.1rem', color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Sparkles size={20} style={{ color: 'var(--accent-primary)' }} /> Visual Theme &amp; Color Scheme
           </h3>
-          <span style={{ fontSize: '0.75rem', color: '#34d399', background: 'rgba(52, 211, 153, 0.1)', padding: '0.2rem 0.6rem', borderRadius: '12px', border: '1px solid rgba(52, 211, 153, 0.25)', fontWeight: 600 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', background: 'var(--accent-subtle)', padding: '0.2rem 0.6rem', borderRadius: '12px', border: '1px solid var(--accent-border)', fontWeight: 600 }}>
             Active: {(accentTheme || 'emerald').toUpperCase()}
           </span>
         </div>

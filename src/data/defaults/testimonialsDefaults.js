@@ -9,7 +9,7 @@ export const testimonialsDefaults = [
     "content": "Abdul Sami transformed our medical diagnostic workflow with a custom deep learning CNN model that achieved 98.4% accuracy. His ability to deliver production-ready full-stack applications with elegant UI is exceptional.",
     "quote": "Abdul Sami transformed our medical diagnostic workflow with a custom deep learning CNN model that achieved 98.4% accuracy. His ability to deliver production-ready full-stack applications with elegant UI is exceptional.",
     "date": "July 2026",
-    "verified": true
+    "verified": false
   },
   {
     "id": "testi-2",
@@ -21,7 +21,7 @@ export const testimonialsDefaults = [
     "content": "Working with Sami on our decoupled Core PHP & React e-commerce engine was a seamless experience. He optimized database queries, reducing response times by 65%. Highly recommended for complex full-stack web architecture!",
     "quote": "Working with Sami on our decoupled Core PHP & React e-commerce engine was a seamless experience. He optimized database queries, reducing response times by 65%. Highly recommended for complex full-stack web architecture!",
     "date": "June 2026",
-    "verified": true
+    "verified": false
   },
   {
     "id": "testi-3",
@@ -33,6 +33,6 @@ export const testimonialsDefaults = [
     "content": "Sami's expertise in PyTorch, Scikit-Learn, and Azure ML pipelines is top tier. He built a high-throughput time-series forecasting model that exceeded our benchmark standards.",
     "quote": "Sami's expertise in PyTorch, Scikit-Learn, and Azure ML pipelines is top tier. He built a high-throughput time-series forecasting model that exceeded our benchmark standards.",
     "date": "May 2026",
-    "verified": true
+    "verified": false
   }
 ];

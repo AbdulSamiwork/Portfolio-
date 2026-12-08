@@ -18,13 +18,11 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `role` VARCHAR(20) DEFAULT 'admin',
   `auth_token` VARCHAR(255) DEFAULT NULL,
+  `auth_token_expires_at` DATETIME DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Admin Credentials: Username: admin, Password: Abdul@Sami$1122
-INSERT INTO `users` (`username`, `email`, `password_hash`, `role`) 
-VALUES ('admin', 'sb850839@gmail.com', '$2y$10$ruf2DOlZvOhyOE5enesLGu9bYLEdussG2Cpm8Gkes0U/DK5.ELbtm', 'admin')
-ON DUPLICATE KEY UPDATE `password_hash`='$2y$10$ruf2DOlZvOhyOE5enesLGu9bYLEdussG2Cpm8Gkes0U/DK5.ELbtm';
+-- Provision an administrator separately using a unique password_hash().
 
 -- --------------------------------------------------------
 -- 2. Hero Section Table
@@ -133,11 +131,27 @@ CREATE TABLE IF NOT EXISTS `portfolio_projects` (
   `category` VARCHAR(50) NOT NULL,
   `category_badge` VARCHAR(100) NOT NULL,
   `image` VARCHAR(255) NOT NULL,
+  `video_url` VARCHAR(2048) DEFAULT NULL,
   `tech_json` TEXT NOT NULL,
   `summary` TEXT NOT NULL,
   `highlights_json` TEXT NOT NULL,
-  `github_url` VARCHAR(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicodeINSERT INTO `portfolio_projects` (`title`, `subtitle`, `category`, `category_badge`, `image`, `tech_json`, `summary`, `highlights_json`, `github_url`) VALUES
+  `github_url` VARCHAR(255) DEFAULT NULL,
+  `demo_url` VARCHAR(2048) DEFAULT NULL,
+  `show_demo` TINYINT(1) DEFAULT 0,
+  `is_in_progress` TINYINT(1) DEFAULT 0,
+  `demo_type` VARCHAR(32) NOT NULL DEFAULT 'none',
+  `demo_button_label` VARCHAR(100) DEFAULT NULL,
+  `demo_platform` VARCHAR(60) DEFAULT NULL,
+  `demo_file_format` VARCHAR(40) DEFAULT NULL,
+  `demo_version` VARCHAR(60) DEFAULT NULL,
+  `demo_file_size` VARCHAR(60) DEFAULT NULL,
+  `demo_source` VARCHAR(2048) DEFAULT NULL,
+  `demo_dependencies` VARCHAR(1000) DEFAULT NULL,
+  `installation_guide_title` VARCHAR(160) DEFAULT NULL,
+  `installation_guide_content` LONGTEXT DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `portfolio_projects` (`title`, `subtitle`, `category`, `category_badge`, `image`, `tech_json`, `summary`, `highlights_json`, `github_url`) VALUES
 ('Gristmill Management System', 'Decoupled Enterprise Management System', 'web', 'Full-Stack Web App', '/images/project_gristmill.webp', 
 ('[\"React.js\", \"Core PHP\", \"MySQL\", \"RESTful API\", \"CSS3\"]'), 
 'Designed and executed a web-based enterprise management system utilizing a decoupled React frontend and Core PHP backend architecture.', 
@@ -153,7 +167,7 @@ CREATE TABLE IF NOT EXISTS `portfolio_projects` (
 'Engineered a binary classification predictive model achieving 92% accuracy, successfully re-implementing the architecture using Deep Learning Neural Networks.', 
 '[\"Achieved 92% classification accuracy on multidimensional cardiovascular patient indicators.\", \"Re-architected traditional ML baseline into a custom multi-layer Deep Neural Network.\", \"Rigorous normalization, feature scaling, and model evaluation metrics (ROC-AUC, Precision, Recall).\"]', 
 'https://github.com/Abdul-Sami1122'),
-('Height Prediction Model', 'Linear Regression & Deep Neural Network Comparison', 'ai', 'Data Science & Neural Networks', '/images/project_height_prediction.webp',.png', 
+('Height Prediction Model', 'Linear Regression & Deep Neural Network Comparison', 'ai', 'Data Science & Neural Networks', '/images/project_height_prediction.webp', 
 '[\"Python\", \"NumPy\", \"Pandas\", \"Matplotlib\", \"Scikit-Learn\", \"Deep Learning\"]', 
 'Built a linear regression predictive model and re-implemented it using Deep Learning Neural Networks for comprehensive accuracy comparison.', 
 '[\"Developed multi-feature linear regression model to predict physical height metrics.\", \"Re-implemented neural network architecture to evaluate non-linear feature transformation vs linear baseline.\", \"Visualized loss convergence curves across training epochs using custom Matplotlib scripts.\"]', 
@@ -192,9 +206,7 @@ CREATE TABLE IF NOT EXISTS `portfolio_messages` (
   `is_starred` TINYINT(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `portfolio_messages` (`name`, `email`, `subject`, `message`, `created_at`, `is_read`, `is_starred`) VALUES
-('Sarah Jenkins', 'sarah.j@techrecruiter.com', 'Full-Stack Web & AI Engineer Role Inquiry', 'Hi Abdul Sami, I saw your portfolio project on Decoupled React + Core PHP and the 92% accurate Neural Network. We have an open Senior Full-Stack role and would love to connect!', NOW(), 0, 1),
-('David Chen', 'david@startupstudio.io', 'Freelance E-Commerce API & ML Consulting', 'Hey Abdul! Great portfolio. Are you available for freelance consulting on a MERN + PyTorch project?', NOW(), 0, 0);
+-- Contact messages are created only by real contact form submissions.
 
 -- --------------------------------------------------------
 -- 9. Testimonials Table
@@ -208,10 +220,7 @@ CREATE TABLE IF NOT EXISTS `portfolio_testimonials` (
   `rating` INT DEFAULT 5,
   `content` TEXT NOT NULL,
   `date` VARCHAR(50) DEFAULT NULL,
-  `verified` TINYINT(1) DEFAULT 1
+  `verified` TINYINT(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `portfolio_testimonials` (`name`, `role`, `company`, `avatar`, `rating`, `content`, `date`, `verified`) VALUES
-('Sarah Jenkins', 'CTO at HealthTech AI Solutions', 'HealthTech AI (USA)', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200', 5, 'Abdul Sami transformed our medical diagnostic workflow with a custom deep learning CNN model that achieved 98.4% accuracy. His ability to deliver production-ready full-stack applications with elegant UI is exceptional.', 'July 2026', 1),
-('David Miller', 'VP of Product at CloudScale Commerce', 'CloudScale Inc (UK)', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200', 5, 'Working with Sami on our decoupled Core PHP & React e-commerce engine was a seamless experience. He optimized database queries, reducing response times by 65%. Highly recommended for complex full-stack web architecture!', 'June 2026', 1),
-('Dr. Elena Rostova', 'Lead Data Scientist at Neural Analytics', 'Neural Analytics (Germany)', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=200', 5, 'Sami''s expertise in PyTorch, Scikit-Learn, and Azure ML pipelines is top tier. He built a high-throughput time-series forecasting model that exceeded our benchmark standards.', 'May 2026', 1);
+-- Supply only authentic testimonials and verify permission before publishing.

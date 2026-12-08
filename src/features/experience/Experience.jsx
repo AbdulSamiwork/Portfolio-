@@ -31,7 +31,7 @@ export default function Experience() {
           badgeText="Career Milestones &amp; Impact"
           title="Professional"
           titleHighlight="Experience"
-          description="Proven engineering track record delivering robust web software systems and mathematical machine learning architectures."
+          description="Web engineering, independent machine learning work, and production delivery experience."
         />
 
         {/* Timeline Container with Vertical Laser Track */}
@@ -42,8 +42,8 @@ export default function Experience() {
             </div>
           ) : (
             <>
-              {/* Vertical Glowing Laser Line - Centered with sub-pixel precision */}
-              <div className="hidden sm:block absolute left-6 -translate-x-1/2 top-7 bottom-7 w-0.5 laser-line opacity-40 rounded-full pointer-events-none" />
+              {/* Subtle timeline track keeps the focus on each role. */}
+              <div className="hidden sm:block absolute left-6 -translate-x-1/2 top-7 bottom-7 w-px bg-[var(--accent-border)] rounded-full pointer-events-none" />
 
               <div className="flex flex-col gap-6 sm:gap-8">
                 {displayedExperiences.map((exp, index) => {
@@ -68,15 +68,15 @@ export default function Experience() {
                     >
                   {/* Glowing Node Dot on Timeline - Exactly Centered on the Laser Line */}
                   <div
-                    className={`hidden sm:flex absolute left-6 -translate-x-1/2 top-7 w-5 h-5 rounded-full bg-[#06080e] border-2 items-center justify-center transition-all duration-300 group-hover:scale-125 z-20 pointer-events-none ${dotBorder}`}
+                    className={`hidden sm:flex absolute left-6 -translate-x-1/2 top-7 w-5 h-5 rounded-full bg-[#06080e] border-2 items-center justify-center transition-colors duration-300 z-20 pointer-events-none ${dotBorder}`}
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${dotCore}`} />
+                    <span className={`w-1.5 h-1.5 rounded-full ${dotCore}`} />
                   </div>
 
                   {/* Card Content with Animated Hover */}
                   <GlassCard
                     glowVariant={glowVariant}
-                    hasLaserLine={true}
+                    hasLaserLine={false}
                     className="p-5 sm:p-7 relative transition-all duration-300"
                   >
                     <div>

@@ -144,7 +144,8 @@ class HeroController {
             ], "Profile & Contact channels successfully updated in database by " . ($adminUser['username'] ?? 'admin'));
 
         } catch (PDOException $e) {
-            Response::error("Database error: " . $e->getMessage(), 500);
+            error_log('[HeroController] ' . $e->getMessage());
+            Response::error('Unable to save profile changes.', 500);
         }
     }
 }

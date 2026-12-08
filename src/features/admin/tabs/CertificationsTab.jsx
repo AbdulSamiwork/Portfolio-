@@ -90,7 +90,7 @@ export default function CertificationsTab({
                           setEduForm(item);
                           setModalType('edu');
                         }}
-                        style={{ background: 'rgba(0, 242, 254, 0.12)', border: '1px solid rgba(0, 242, 254, 0.3)', color: 'var(--cyan-accent)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
+                        style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-border)', color: 'var(--accent-primary)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
                       >
                         <Edit size={14} />
                       </button>
@@ -101,9 +101,8 @@ export default function CertificationsTab({
                             message: `Are you sure you want to delete certification "${item.title}"?`,
                             confirmText: 'Delete Certification',
                             variant: 'danger',
-                            onConfirm: () => {
-                              deleteEducation(item.id);
-                              triggerToast('Certification deleted!');
+                            onConfirm: async () => {
+                              triggerToast(await deleteEducation(item.id) ? 'Certification deleted!' : 'Delete failed. Please try again.');
                             },
                           });
                         }}

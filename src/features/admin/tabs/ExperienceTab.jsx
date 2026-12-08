@@ -94,7 +94,7 @@ export default function ExperienceTab({
                           });
                           setModalType('exp');
                         }}
-                        style={{ background: 'rgba(0, 242, 254, 0.12)', border: '1px solid rgba(0, 242, 254, 0.3)', color: 'var(--cyan-accent)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
+                        style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-border)', color: 'var(--accent-primary)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
                       >
                         <Edit size={14} />
                       </button>
@@ -105,9 +105,8 @@ export default function ExperienceTab({
                             message: `Are you sure you want to delete the experience entry for "${exp.role}"?`,
                             confirmText: 'Delete Experience',
                             variant: 'danger',
-                            onConfirm: () => {
-                              deleteExperience(exp.id);
-                              triggerToast('Experience deleted!');
+                            onConfirm: async () => {
+                              triggerToast(await deleteExperience(exp.id) ? 'Experience deleted!' : 'Delete failed. Please try again.');
                             },
                           });
                         }}

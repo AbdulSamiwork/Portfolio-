@@ -18,13 +18,11 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `role` VARCHAR(20) DEFAULT 'admin',
   `auth_token` VARCHAR(255) DEFAULT NULL,
+  `auth_token_expires_at` DATETIME DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Admin Credentials: Username: admin, Password: Abdul@Sami$1122
-INSERT INTO `users` (`username`, `email`, `password_hash`, `role`) 
-VALUES ('admin', 'sb850839@gmail.com', '$2y$10$ruf2DOlZvOhyOE5enesLGu9bYLEdussG2Cpm8Gkes0U/DK5.ELbtm', 'admin')
-ON DUPLICATE KEY UPDATE `password_hash`='$2y$10$ruf2DOlZvOhyOE5enesLGu9bYLEdussG2Cpm8Gkes0U/DK5.ELbtm';
+-- Provision an administrator separately using a unique password_hash().
 
 -- --------------------------------------------------------
 -- 2. Hero Section Table
@@ -151,10 +149,20 @@ CREATE TABLE IF NOT EXISTS `portfolio_projects` (
   `tech_json` TEXT NOT NULL,
   `summary` TEXT NOT NULL,
   `highlights_json` TEXT NOT NULL,
-  `github_url` VARCHAR(255) DEFAULT 'https://github.com/Abdul-Sami1122',
-  `demo_url` VARCHAR(255) DEFAULT 'https://github.com/Abdul-Sami1122',
-  `show_demo` TINYINT(1) DEFAULT 1,
-  `is_in_progress` TINYINT(1) DEFAULT 0
+  `github_url` VARCHAR(255) DEFAULT NULL,
+  `demo_url` VARCHAR(2048) DEFAULT NULL,
+  `show_demo` TINYINT(1) DEFAULT 0,
+  `is_in_progress` TINYINT(1) DEFAULT 0,
+  `demo_type` VARCHAR(32) NOT NULL DEFAULT 'none',
+  `demo_button_label` VARCHAR(100) DEFAULT NULL,
+  `demo_platform` VARCHAR(60) DEFAULT NULL,
+  `demo_file_format` VARCHAR(40) DEFAULT NULL,
+  `demo_version` VARCHAR(60) DEFAULT NULL,
+  `demo_file_size` VARCHAR(60) DEFAULT NULL,
+  `demo_source` VARCHAR(2048) DEFAULT NULL,
+  `demo_dependencies` VARCHAR(1000) DEFAULT NULL,
+  `installation_guide_title` VARCHAR(160) DEFAULT NULL,
+  `installation_guide_content` LONGTEXT DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `portfolio_projects` (`id`, `title`, `subtitle`, `category`, `category_badge`, `image`, `tech_json`, `summary`, `highlights_json`, `github_url`, `demo_url`, `show_demo`, `is_in_progress`) VALUES
@@ -162,9 +170,9 @@ INSERT INTO `portfolio_projects` (`id`, `title`, `subtitle`, `category`, `catego
 '[\"React\", \"Core PHP\", \"Node\", \"Mapbox\", \"MY SQL\"]', 
 'Designed and executed a web-based enterprise management system utilizing a decoupled React frontend and Core PHP backend architecture.', 
 '[\"Decoupled architecture separating client-side state from backend data operations.\", \"High-performance React interface communicating asynchronously with custom Core PHP endpoints.\", \"Complex data management for inventory, workflow tracking, and record keeping backed by MySQL.\"]', 
-'https://github.com/Abdul-Sami1122', 
-'https://suchi-chakki.vercel.app/', 
-1, 
+'', 
+'', 
+0, 
 1);
 
 -- --------------------------------------------------------
@@ -212,10 +220,7 @@ CREATE TABLE IF NOT EXISTS `portfolio_testimonials` (
   `rating` INT DEFAULT 5,
   `content` TEXT NOT NULL,
   `date` VARCHAR(50) DEFAULT NULL,
-  `verified` TINYINT(1) DEFAULT 1
+  `verified` TINYINT(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `portfolio_testimonials` (`name`, `role`, `company`, `avatar`, `rating`, `content`, `date`, `verified`) VALUES
-('Sarah Jenkins', 'CTO at HealthTech AI Solutions', 'HealthTech AI (USA)', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200', 5, 'Abdul Sami transformed our medical diagnostic workflow with a custom deep learning CNN model that achieved 98.4% accuracy. His ability to deliver production-ready full-stack applications with elegant UI is exceptional.', 'July 2026', 1),
-('David Miller', 'VP of Product at CloudScale Commerce', 'CloudScale Inc (UK)', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200', 5, 'Working with Sami on our decoupled Core PHP & React e-commerce engine was a seamless experience. He optimized database queries, reducing response times by 65%. Highly recommended for complex full-stack web architecture!', 'June 2026', 1),
-('Dr. Elena Rostova', 'Lead Data Scientist at Neural Analytics', 'Neural Analytics (Germany)', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=200', 5, 'Sami''s expertise in PyTorch, Scikit-Learn, and Azure ML pipelines is top tier. He built a high-throughput time-series forecasting model that exceeded our benchmark standards.', 'May 2026', 1);
+-- Testimonials must be supplied and verified by the portfolio owner.

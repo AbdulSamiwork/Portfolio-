@@ -1,4 +1,5 @@
 import React from 'react';
+import { DEMO_TYPES, getProjectDemoType } from '../../projects/projectDemoUtils.js';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 
 export default function ProjectsTab({
@@ -21,8 +22,11 @@ export default function ProjectsTab({
           onClick={() => {
             setEditingId(null);
             setProjectForm({
-              title: '', subtitle: '', category: 'web', categoryBadge: 'Full-Stack Web App',
-              image: '/images/project_gristmill.webp', tech: '', summary: '', highlights: '', github: 'https://github.com/Abdul-Sami1122'
+              title: '', subtitle: '', category: 'web', categoryLabel: 'Full-Stack Web', customCategory: '', categoryBadge: 'Full-Stack Web App',
+              image: '/images/project_gristmill.webp', videoUrl: '', tech: '', summary: '', highlights: '', github: '', demoType: DEMO_TYPES.NONE, demoUrl: '',
+              demoButtonLabel: '', demoPlatform: 'Windows', demoPlatformOther: '', demoFileFormat: '.exe', demoFileFormatOther: '',
+              demoVersion: '', demoFileSize: '', demoSource: '', demoDependencies: '',
+              installationGuide: { title: '', introduction: '', steps: '', screenshots: '', requirements: '', notes: '' }
             });
             setModalType('project');
           }}
@@ -66,8 +70,8 @@ export default function ProjectsTab({
                           {proj.categoryBadge || proj.category}
                         </span>
                       )}
-                      <span className="pill" style={{ fontSize: '0.7rem', padding: '0.15rem 0.5rem', borderColor: proj.showDemo ? 'rgba(0, 242, 254, 0.4)' : 'rgba(255,255,255,0.1)', color: proj.showDemo ? 'var(--cyan-accent)' : '#94a3b8' }}>
-                        {proj.showDemo ? '🔗 Demo ON' : '🚫 Demo OFF'}
+                      <span className="pill" style={{ fontSize: '0.7rem', padding: '0.15rem 0.5rem', borderColor: proj.showDemo ? 'var(--accent-border)' : 'rgba(255,255,255,0.1)', color: proj.showDemo ? 'var(--accent-primary)' : '#94a3b8' }}>
+                        {getProjectDemoType(proj) === 'live' ? '🔗 Live Demo' : getProjectDemoType(proj) === 'downloadable' ? '⬇ Download' : '🚫 No Demo'}
                       </span>
                     </div>
                   </td>
@@ -81,15 +85,27 @@ export default function ProjectsTab({
                           setEditingId(proj.id);
                           setProjectForm({
                             ...proj,
+                            categoryLabel: proj.categoryLabel || (proj.category === 'web' ? 'Full-Stack Web' : proj.category === 'ai' ? 'AI / ML System' : proj.category === 'cloud' ? 'Cloud / DevOps' : ''),
+                            customCategory: '',
+                            demoType: getProjectDemoType(proj),
+                            demoPlatform: ['Windows', 'macOS', 'Linux', 'Android', 'Other'].includes(proj.demoPlatform) ? proj.demoPlatform : (proj.demoPlatform ? 'Other' : 'Windows'),
+                            demoPlatformOther: ['Windows', 'macOS', 'Linux', 'Android', 'Other'].includes(proj.demoPlatform) ? '' : (proj.demoPlatform || ''),
+                            demoFileFormat: ['.exe', '.msi', '.zip', '.apk', '.dmg', '.AppImage', 'Other'].includes(proj.demoFileFormat) ? (proj.demoFileFormat || '.exe') : (proj.demoFileFormat ? 'Other' : '.exe'),
+                            demoFileFormatOther: ['.exe', '.msi', '.zip', '.apk', '.dmg', '.AppImage', 'Other'].includes(proj.demoFileFormat) ? '' : (proj.demoFileFormat || ''),
                             tech: Array.isArray(proj.tech) ? proj.tech.join(', ') : proj.tech,
                             highlights: Array.isArray(proj.highlights) ? proj.highlights.join('\n') : proj.highlights,
-                            showDemo: (proj.showDemo !== false && proj.showDemo !== 0 && proj.showDemo !== '0'),
                             demoUrl: proj.demoUrl || proj.demo || '',
+                            installationGuide: {
+                              ...(proj.installationGuide || {}),
+                              steps: Array.isArray(proj.installationGuide?.steps) ? proj.installationGuide.steps.join('\n') : (proj.installationGuide?.steps || ''),
+                              requirements: Array.isArray(proj.installationGuide?.requirements) ? proj.installationGuide.requirements.join('\n') : (proj.installationGuide?.requirements || ''),
+                              screenshots: Array.isArray(proj.installationGuide?.screenshots) ? proj.installationGuide.screenshots.map((shot) => `${shot.url || ''}${shot.caption ? `|${shot.caption}` : ''}`).join('\n') : (proj.installationGuide?.screenshots || ''),
+                            },
                             isInProgress: Boolean(proj.isInProgress && proj.isInProgress !== '0' && proj.isInProgress !== 0),
                           });
                           setModalType('project');
                         }}
-                        style={{ background: 'rgba(0, 242, 254, 0.12)', border: '1px solid rgba(0, 242, 254, 0.3)', color: 'var(--cyan-accent)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
+                        style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-border)', color: 'var(--accent-primary)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
                       >
                         <Edit size={14} />
                       </button>
@@ -100,9 +116,8 @@ export default function ProjectsTab({
                             message: `Are you sure you want to delete project "${proj.title}"?`,
                             confirmText: 'Delete Project',
                             variant: 'danger',
-                            onConfirm: () => {
-                              deleteProject(proj.id);
-                              triggerToast('Project deleted!');
+                            onConfirm: async () => {
+                              triggerToast(await deleteProject(proj.id) ? 'Project deleted!' : 'Delete failed. Please try again.');
                             },
                           });
                         }}

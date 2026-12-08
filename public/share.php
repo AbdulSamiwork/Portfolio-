@@ -12,6 +12,30 @@ $defaultTitle = "Abdul Sami | Full-Stack Web Developer & Machine Learning Specia
 $defaultDesc = "Portfolio of Abdul Sami — Full-Stack Web Developer (MERN, PHP) and Machine Learning & Deep Learning Specialist (Python, Azure AI, Scikit-Learn).";
 $defaultImage = $siteDomain . "/images/og-preview.png";
 
+$escape = static function ($value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+
+$socialImage = static function ($image) use ($siteDomain, $defaultImage): string {
+    $image = trim((string)$image);
+    if ($image === '' || stripos($image, 'data:') === 0) return $defaultImage;
+
+    if (stripos($image, 'https://res.cloudinary.com/') === 0) {
+        return preg_replace('~/image/upload/~', '/image/upload/f_jpg,q_auto/', $image, 1) ?: $defaultImage;
+    }
+
+    if (!preg_match('~^https://~i', $image)) {
+        $relativePath = '/' . ltrim($image, '/');
+        if (preg_match('/\.webp(?:\?.*)?$/i', $relativePath)) {
+            $pngPath = preg_replace('/\.webp(?=\?|$)/i', '.png', $relativePath);
+            if (is_file(__DIR__ . $pngPath)) $relativePath = $pngPath;
+        }
+        $image = $siteDomain . $relativePath;
+    }
+
+    return preg_match('~^https://~i', $image) ? $image : $defaultImage;
+};
+
 // Static fallback projects
 $fallbackProjects = [
     'proj-1' => [
@@ -53,27 +77,22 @@ $projectId = isset($_GET['id']) ? trim($_GET['id']) : (isset($_GET['project']) ?
 
 $project = null;
 
-// Try to load project from MySQL if available
-if (!empty($projectId) && file_exists(__DIR__ . '/api/config/Database.php')) {
+// Load the same portfolio_projects table and database singleton used by the API.
+if (!empty($projectId) && file_exists(__DIR__ . '/api/core/Database.php')) {
     try {
-        require_once __DIR__ . '/api/config/Database.php';
-        $db = new Database();
-        $conn = $db->getConnection();
+        require_once __DIR__ . '/api/core/Database.php';
+        $conn = Database::getInstance();
         if ($conn) {
-            $stmt = $conn->prepare("SELECT * FROM projects WHERE id = :id OR LOWER(REPLACE(title, ' ', '-')) = :slug LIMIT 1");
+            $stmt = $conn->prepare("SELECT id, title, subtitle, summary, image, category, category_badge FROM portfolio_projects WHERE CAST(id AS CHAR) = :id OR LOWER(REPLACE(title, ' ', '-')) = :slug LIMIT 1");
             $stmt->execute([':id' => $projectId, ':slug' => strtolower($projectId)]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($row) {
-                $img = $row['image'] ?? '';
-                if (!empty($img) && !preg_match('~^https?://~i', $img)) {
-                    $img = $siteDomain . '/' . ltrim($img, '/');
-                }
                 $project = [
                     'id' => $row['id'],
                     'title' => $row['title'] . ' | Abdul Sami',
                     'subtitle' => $row['subtitle'] ?? '',
-                    'description' => $row['summary'] ?? $row['description'] ?? $defaultDesc,
-                    'image' => !empty($img) ? $img : $defaultImage,
+                    'description' => $row['summary'] ?? $defaultDesc,
+                    'image' => $row['image'] ?? $defaultImage,
                     'category' => $row['category_badge'] ?? $row['category'] ?? 'Engineering Project'
                 ];
             }
@@ -98,11 +117,11 @@ if (!$project && !empty($projectId)) {
 }
 
 // Final metadata assignments
-$metaTitle = $project ? htmlspecialchars($project['title']) : htmlspecialchars($defaultTitle);
-$metaDesc = $project ? htmlspecialchars($project['description']) : htmlspecialchars($defaultDesc);
-$metaImage = $project ? htmlspecialchars($project['image']) : htmlspecialchars($defaultImage);
+$metaTitle = $escape($project ? $project['title'] : $defaultTitle);
+$metaDesc = $escape($project ? $project['description'] : $defaultDesc);
+$metaImage = $escape($project ? $socialImage($project['image']) : $defaultImage);
 $targetUrl = !empty($projectId) 
-    ? $siteDomain . "/?project=" . urlencode($projectId) 
+    ? $siteDomain . "/?project=" . rawurlencode($projectId) 
     : $siteDomain . "/";
 
 // Detect if visitor is a social bot crawler
@@ -122,16 +141,16 @@ if (!$isCrawler && !isset($_GET['preview'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $metaTitle ?></title>
     <meta name="description" content="<?= $metaDesc ?>">
-    <link rel="canonical" href="<?= htmlspecialchars($targetUrl) ?>">
+    <link rel="canonical" href="<?= $escape($targetUrl) ?>">
 
     <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="<?= htmlspecialchars($targetUrl) ?>">
+    <meta property="og:url" content="<?= $escape($targetUrl) ?>">
     <meta property="og:title" content="<?= $metaTitle ?>">
     <meta property="og:description" content="<?= $metaDesc ?>">
     <meta property="og:image" content="<?= $metaImage ?>">
     <meta property="og:image:secure_url" content="<?= $metaImage ?>">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:type" content="<?= str_ends_with(strtolower(parse_url($metaImage, PHP_URL_PATH) ?: ''), '.jpg') || str_ends_with(strtolower(parse_url($metaImage, PHP_URL_PATH) ?: ''), '.jpeg') ? 'image/jpeg' : 'image/png' ?>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="<?= $metaTitle ?>">
@@ -140,7 +159,7 @@ if (!$isCrawler && !isset($_GET['preview'])) {
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="<?= htmlspecialchars($targetUrl) ?>">
+    <meta name="twitter:url" content="<?= $escape($targetUrl) ?>">
     <meta name="twitter:title" content="<?= $metaTitle ?>">
     <meta name="twitter:description" content="<?= $metaDesc ?>">
     <meta name="twitter:image" content="<?= $metaImage ?>">
@@ -207,7 +226,7 @@ if (!$isCrawler && !isset($_GET['preview'])) {
     <script>
         // Automatic client redirection for humans
         setTimeout(function() {
-            window.location.replace("<?= $targetUrl ?>");
+            window.location.replace(<?= json_encode($targetUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
         }, 150);
     </script>
 </head>

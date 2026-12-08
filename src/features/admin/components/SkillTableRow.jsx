@@ -104,9 +104,9 @@ export default function SkillTableRow({
               setModalType('skill');
             }}
             style={{
-              background: 'rgba(0, 242, 254, 0.12)',
-              border: '1px solid rgba(0, 242, 254, 0.3)',
-              color: 'var(--cyan-accent)',
+              background: 'var(--accent-subtle)',
+              border: '1px solid var(--accent-border)',
+              color: 'var(--accent-primary)',
               padding: '0.45rem',
               borderRadius: '8px',
               cursor: 'pointer',

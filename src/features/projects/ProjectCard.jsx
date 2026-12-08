@@ -1,11 +1,17 @@
 import React from 'react';
-import { Github, Factory, HeartPulse, ExternalLink, Info } from 'lucide-react';
+import { Github, Factory, Brain, Cloud, Layers, Info, Play } from 'lucide-react';
+import ProjectDemoActions from './ProjectDemoActions.jsx';
+import { getProjectCategoryLabel } from './projectCategories.js';
 
 export default function ProjectCard({
   project,
   isMobile = false,
   onOpenDetails,
 }) {
+  const isExternalUrl = (value) => {
+    try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+  };
+  const githubUrl = isExternalUrl(project.github) && new URL(project.github).hostname === 'github.com' && new URL(project.github).pathname.split('/').filter(Boolean).length >= 2 ? project.github : '';
   const highlightsList = Array.isArray(project.highlights)
     ? project.highlights
     : typeof project.highlights === 'string'
@@ -19,13 +25,14 @@ export default function ProjectCard({
     : [];
 
   const isWeb = project.category === 'web';
-  const borderAccent = isWeb
-    ? 'border-t-4 border-t-emerald-400 hover:border-emerald-400/50 hover:shadow-[0_20px_45px_rgba(16,185,129,0.2)]'
-    : 'border-t-4 border-t-purple-500 hover:border-purple-500/50 hover:shadow-[0_20px_45px_rgba(168,85,247,0.2)]';
+  const category = String(project.category || '').toLowerCase();
+  const borderAccent = 'border-t-4 border-t-[var(--accent-primary)] hover:border-[var(--accent-secondary)]';
 
   const getIcon = (category) => {
     if (category === 'web') return <Factory size={18} className="text-emerald-400" />;
-    return <HeartPulse size={18} className="text-purple-400" />;
+    if (category === 'ai') return <Brain size={18} className="text-purple-300" />;
+    if (category === 'cloud' || category === 'tools') return <Cloud size={18} className="text-cyan-300" />;
+    return <Layers size={18} className="text-[var(--accent-primary)]" />;
   };
 
   return (
@@ -39,6 +46,8 @@ export default function ProjectCard({
         <img
           src={project.image || (isWeb ? '/images/project_gristmill.webp' : '/images/project_network.webp')}
           alt={project.title}
+          width="640"
+          height="420"
           loading="lazy"
           decoding="async"
           onError={(e) => {
@@ -52,14 +61,10 @@ export default function ProjectCard({
         {/* Category Pill Tag & In-Progress Status */}
         <div className="absolute top-3 left-3 z-10 flex items-center gap-2 flex-wrap max-w-[80%]">
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold font-code uppercase tracking-wider backdrop-blur-md shadow-md ${
-              isWeb
-                ? 'bg-slate-950/80 text-emerald-400 border border-emerald-500/40'
-                : 'bg-slate-950/80 text-purple-400 border border-purple-500/40'
-            }`}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold font-code uppercase tracking-wider backdrop-blur-md shadow-md bg-slate-950/85 text-[var(--accent-secondary)] border border-[var(--accent-border)]"
           >
-            {getIcon(project.category)}
-            <span>{project.categoryBadge}</span>
+            {getIcon(category)}
+            <span>{project.categoryBadge || getProjectCategoryLabel(project.category, project.categoryLabel)}</span>
           </span>
 
           {Boolean(project.isInProgress) && (
@@ -77,6 +82,11 @@ export default function ProjectCard({
         >
           <Info size={16} />
         </button>
+        {project.videoUrl && (
+          <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-slate-950/85 px-2.5 py-1.5 text-[10px] font-semibold text-[var(--accent-secondary)] backdrop-blur-md">
+            <Play size={12} fill="currentColor" /> Video preview
+          </span>
+        )}
       </div>
 
       {/* Content Area */}
@@ -126,25 +136,16 @@ export default function ProjectCard({
 
           {/* Action Links */}
           <div className="flex items-center gap-2 pt-2">
-            <a
-              href={project.github || 'https://github.com/Abdul-Sami1122'}
+            {githubUrl && <a
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold font-heading text-slate-200 bg-white/5 border border-white/10 hover:border-white/30 hover:text-white hover:bg-white/10 transition-all duration-200 hover:scale-[1.02] active:scale-95"
             >
               <Github size={14} /> Code
-            </a>
+            </a>}
 
-            {(project.showDemo !== false && project.showDemo !== 0 && project.showDemo !== '0') && (
-              <a
-                href={project.demoUrl || project.demo || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold font-heading text-slate-950 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] shadow-[0_0_15px_var(--accent-glow)] transition-all duration-200 hover:scale-[1.02] active:scale-95 btn-shimmer"
-              >
-                <ExternalLink size={14} /> Demo
-              </a>
-            )}
+            <ProjectDemoActions project={project} compact />
 
             <button
               onClick={() => onOpenDetails(project)}

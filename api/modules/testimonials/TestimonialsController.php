@@ -21,7 +21,7 @@ class TestimonialsController {
                     ':rating'   => (int)($data['rating'] ?? 5),
                     ':content'  => $data['content'] ?? ($data['quote'] ?? ''),
                     ':date'     => $data['date'] ?? date('M Y'),
-                    ':verified' => isset($data['verified']) ? ($data['verified'] ? 1 : 0) : 1,
+                    ':verified' => !empty($data['verified']) ? 1 : 0,
                 ]);
                 $data['id'] = $db->lastInsertId();
             }
@@ -43,7 +43,7 @@ class TestimonialsController {
                     ':rating'   => (int)($data['rating'] ?? 5),
                     ':content'  => $data['content'] ?? ($data['quote'] ?? ''),
                     ':date'     => $data['date'] ?? date('M Y'),
-                    ':verified' => isset($data['verified']) ? ($data['verified'] ? 1 : 0) : 1,
+                    ':verified' => !empty($data['verified']) ? 1 : 0,
                 ]);
             }
             Response::success($data, "Testimonial updated successfully.");

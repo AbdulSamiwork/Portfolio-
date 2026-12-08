@@ -113,7 +113,7 @@ export default function HeroCodeTerminal() {
             onClick={() => setActiveCodeTab('web')}
             className={`min-h-[30px] sm:min-h-[34px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer ${
               activeCodeTab === 'web'
-                ? 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-400/30 font-bold'
+                ? 'bg-[var(--accent-primary)] text-slate-950 shadow-md shadow-[var(--accent-glow)] font-bold'
                 : 'text-slate-400 hover:text-white'
             }`}
             aria-label="Show Full-Stack Web Code Snippet"
@@ -139,7 +139,7 @@ export default function HeroCodeTerminal() {
             title={copied ? 'Copied!' : 'Copy Snippet'}
             aria-label="Copy Code"
           >
-            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+            {copied ? <Check size={14} className="text-[var(--accent-primary)]" /> : <Copy size={14} />}
           </button>
         </div>
       </div>
@@ -181,8 +181,8 @@ export default function HeroCodeTerminal() {
             {activeCodeTab === 'web' ? 'order_calculator.js' : 'deep_neural_net.py'}
           </span>
         </div>
-        <span className="text-emerald-400 font-semibold flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="text-[var(--accent-primary)] font-semibold flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse" />
           Production Tested
         </span>
       </div>

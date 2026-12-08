@@ -20,7 +20,7 @@ export default function TestimonialsTab({
         <button
           onClick={() => {
             setEditingId(null);
-            setTestiForm({ name: '', role: '', company: '', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200', rating: 5, content: '', date: 'July 2026' });
+            setTestiForm({ name: '', role: '', company: '', avatar: '', rating: 5, content: '', date: '', verified: false });
             setModalType('testi');
           }}
           className="btn btn-primary btn-sm"
@@ -36,7 +36,7 @@ export default function TestimonialsTab({
               <th>Client / Author</th>
               <th>Role & Company</th>
               <th>Rating</th>
-              <th>Review Quote</th>
+              <th>Review Quote / Review Status</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
@@ -62,6 +62,9 @@ export default function TestimonialsTab({
                     <span style={{ color: '#f59e0b', fontWeight: 700 }}>{item.rating || 5} ★</span>
                   </td>
                   <td style={{ maxWidth: '280px' }}>
+                    <div style={{ color: item.verified === true || item.verified === 1 || item.verified === '1' ? '#34d399' : '#fbbf24', fontSize: '0.72rem', fontWeight: 700, marginBottom: '0.3rem' }}>
+                      {item.verified === true || item.verified === 1 || item.verified === '1' ? 'Marked verified' : 'Manual review required — hidden publicly'}
+                    </div>
                     <div style={{ fontSize: '0.82rem', color: '#cbd5e1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       "{item.content || item.quote}"
                     </div>
@@ -78,7 +81,7 @@ export default function TestimonialsTab({
                           });
                           setModalType('testi');
                         }}
-                        style={{ background: 'rgba(0, 242, 254, 0.12)', border: '1px solid rgba(0, 242, 254, 0.3)', color: 'var(--cyan-accent)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
+                        style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-border)', color: 'var(--accent-primary)', padding: '0.45rem', borderRadius: '8px', cursor: 'pointer' }}
                       >
                         <Edit size={14} />
                       </button>
@@ -89,9 +92,8 @@ export default function TestimonialsTab({
                             message: `Are you sure you want to delete recommendation from "${item.name}"?`,
                             confirmText: 'Delete Recommendation',
                             variant: 'danger',
-                            onConfirm: () => {
-                              deleteTestimonial(item.id);
-                              triggerToast('Testimonial deleted!');
+                            onConfirm: async () => {
+                              triggerToast(await deleteTestimonial(item.id) ? 'Testimonial deleted!' : 'Delete failed. Please try again.');
                             },
                           });
                         }}

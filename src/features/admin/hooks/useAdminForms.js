@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminEntityModals } from './useAdminEntityModals';
+import { getProjectCategories } from '../../projects/projectCategories.js';
 
 export function useAdminForms({
   portfolioData, adminLogin, resetToDefaults, importPortfolioJSON,
@@ -145,8 +146,8 @@ export function useAdminForms({
       const url = await uploadFile(file);
       if (url) {
         setHeroForm((prev) => ({ ...prev, profileImage: url }));
-        await updateHero({ profileImage: url });
-        triggerToast('Profile photo saved to Database successfully!');
+        const saved = await updateHero({ profileImage: url });
+        triggerToast(saved ? 'Profile photo saved successfully!' : 'Upload completed, but saving the profile failed. Retry Save Profile Changes.');
       }
     }
   };
@@ -177,8 +178,7 @@ export function useAdminForms({
       resumeUrl: targetResume || '/resume_abdul_sami.pdf',
     };
     const ok = await updateHero(formattedHero);
-    if (targetResume) await updateResumeUrl(targetResume);
-    triggerToast(ok !== false ? 'Profile & Contact updated in Database successfully!' : 'Profile updated locally.');
+    triggerToast(ok ? 'Profile & Contact updated successfully!' : 'Profile save failed. Your changes are still in the form.');
   };
 
   const handleHighlightChange = (index, field, value) => {
@@ -197,7 +197,7 @@ export function useAdminForms({
       sectionSubtitle: aboutForm.subtitle || aboutForm.sectionSubtitle,
       subtitle: aboutForm.subtitle || aboutForm.sectionSubtitle,
     });
-    triggerToast(ok !== false ? 'About section updated in Database successfully!' : 'About section updated locally.');
+    triggerToast(ok ? 'About section updated successfully!' : 'About save failed. Your changes are still in the form.');
   };
 
   const handleImportFile = (e) => {
@@ -228,6 +228,7 @@ export function useAdminForms({
     handleProfileImageFile, handleResumePdfFile,
     handleHeroSubmit, handleHighlightChange, handleAboutSubmit,
     handleImportFile, inputStyle,
+    projectCategories: getProjectCategories(portfolioData?.projects || []),
     ...modals
   };
 }

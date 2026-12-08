@@ -129,7 +129,7 @@ export default function AboutTab({
         </div>
 
         {/* 3 Core Highlight Showcase Cards */}
-        <div style={{ background: 'rgba(0, 242, 254, 0.03)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(0, 242, 254, 0.15)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ background: 'var(--accent-subtle)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--accent-border)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <label style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--cyan-accent)', display: 'block' }}>
             3 Core Highlight Showcase Cards (Full-Stack, AI, Cloud)
           </label>

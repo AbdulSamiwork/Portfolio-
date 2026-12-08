@@ -10,14 +10,11 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `role` VARCHAR(20) DEFAULT 'admin',
   `auth_token` VARCHAR(255) DEFAULT NULL,
+  `auth_token_expires_at` DATETIME DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Default Admin User (Username: admin, Password: Abdul@Sami$1122)
--- Hash generated via password_hash('Abdul@Sami$1122', PASSWORD_BCRYPT)
-INSERT INTO `users` (`username`, `email`, `password_hash`, `role`) 
-VALUES ('admin', 'sb850839@gmail.com', '$2y$10$ruf2DOlZvOhyOE5enesLGu9bYLEdussG2Cpm8Gkes0U/DK5.ELbtm', 'admin')
-ON DUPLICATE KEY UPDATE `password_hash`='$2y$10$ruf2DOlZvOhyOE5enesLGu9bYLEdussG2Cpm8Gkes0U/DK5.ELbtm';
+-- Create or reset the admin account with a password_hash() generated locally.
 
 -- 2. Hero Section Table
 CREATE TABLE IF NOT EXISTS `portfolio_hero` (
@@ -105,10 +102,20 @@ CREATE TABLE IF NOT EXISTS `portfolio_projects` (
   `tech_json` TEXT NOT NULL,
   `summary` TEXT NOT NULL,
   `highlights_json` TEXT NOT NULL,
-  `github_url` VARCHAR(255) DEFAULT 'https://github.com/Abdul-Sami1122',
-  `demo_url` VARCHAR(255) DEFAULT 'https://github.com/Abdul-Sami1122',
-  `show_demo` TINYINT(1) DEFAULT 1,
-  `is_in_progress` TINYINT(1) DEFAULT 0
+  `github_url` VARCHAR(255) DEFAULT NULL,
+  `demo_url` VARCHAR(2048) DEFAULT NULL,
+  `show_demo` TINYINT(1) DEFAULT 0,
+  `is_in_progress` TINYINT(1) DEFAULT 0,
+  `demo_type` VARCHAR(32) NOT NULL DEFAULT 'none',
+  `demo_button_label` VARCHAR(100) DEFAULT NULL,
+  `demo_platform` VARCHAR(60) DEFAULT NULL,
+  `demo_file_format` VARCHAR(40) DEFAULT NULL,
+  `demo_version` VARCHAR(60) DEFAULT NULL,
+  `demo_file_size` VARCHAR(60) DEFAULT NULL,
+  `demo_source` VARCHAR(2048) DEFAULT NULL,
+  `demo_dependencies` VARCHAR(1000) DEFAULT NULL,
+  `installation_guide_title` VARCHAR(160) DEFAULT NULL,
+  `installation_guide_content` LONGTEXT DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 7. Certifications Table
@@ -145,5 +152,5 @@ CREATE TABLE IF NOT EXISTS `portfolio_testimonials` (
   `rating` INT DEFAULT 5,
   `content` TEXT NOT NULL,
   `date` VARCHAR(50) DEFAULT NULL,
-  `verified` TINYINT(1) DEFAULT 1
+  `verified` TINYINT(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

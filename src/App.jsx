@@ -16,6 +16,7 @@ import Projects from './features/projects/Projects';
 import Certifications from './features/certifications/Certifications';
 import Testimonials from './features/testimonials/Testimonials';
 import Contact from './features/contact/Contact';
+import ProjectInstallationGuide from './features/projects/ProjectInstallationGuide.jsx';
 
 // Code-Split Overlays & Heavy Modals (Loaded On-Demand for Blazing Fast Initial Load)
 const AdminModal = lazy(() => import('./features/admin/AdminModal'));
@@ -25,6 +26,7 @@ const ResumeModal = lazy(() => import('./features/resume/ResumeModal'));
 function MainContent() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const { setIsAdminOpen } = usePortfolio();
+  const installMatch = window.location.pathname.match(/^\/projects\/([^/]+)\/install\/?$/i);
 
   // Scroll reveal animations observer
   useScrollReveal();
@@ -48,8 +50,14 @@ function MainContent() {
     };
   }, [setIsAdminOpen]);
 
+  if (installMatch) {
+    let routeSlug = installMatch[1];
+    try { routeSlug = decodeURIComponent(routeSlug); } catch { /* retain encoded path segment */ }
+    return <ProjectInstallationGuide routeSlug={routeSlug} />;
+  }
+
   return (
-    <div className="app-container relative min-h-screen bg-[#06080e] selection:bg-cyan-500/20 selection:text-cyan-300">
+    <div className="app-container relative min-h-screen bg-[#06080e]">
       {/* Dynamic Ambient Background Elements - Bound to Fixed Viewport to Prevent Bottom Overflow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute inset-0 bg-grid-mesh" />

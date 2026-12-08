@@ -4,15 +4,13 @@ export const AUTH_KEY = 'abdul_sami_auth_v1';
 export const THEME_KEY = 'abdul_sami_theme_accent';
 
 export async function authFetch(url, method, body, token) {
-  const authToken = token || localStorage.getItem(AUTH_KEY) || (import.meta.env.VITE_DEMO_SESSION_TOKEN || 'demo_admin_session_token_12345');
+  const authToken = token || localStorage.getItem(AUTH_KEY);
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (authToken) headers.Authorization = `Bearer ${authToken}`;
     const res = await fetch(url, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`,
-        'X-Auth-Token': authToken,
-      },
+      headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     return await res.json().catch(() => null);

@@ -78,10 +78,12 @@ export default function About() {
             {/* Personal Photo Card */}
             <div className="md:col-span-4 flex flex-row md:flex-col items-center gap-3.5 sm:gap-4 md:gap-3 text-left md:text-center">
               <div className="relative w-20 h-24 sm:w-36 sm:h-44 md:w-full md:max-w-[210px] md:aspect-[4/5] flex-shrink-0 group">
-                <div className="absolute -inset-1 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[var(--accent-primary)] to-purple-600 opacity-50 blur-sm group-hover:opacity-80 transition duration-500" />
+                <div className="absolute -inset-1 rounded-xl sm:rounded-2xl bg-[var(--accent-primary)] opacity-20 blur-sm transition duration-500" />
                 <img
                   src={hero.profileImage || '/images/abdul_sami_profile.webp'}
                   alt={hero.name}
+                  width="210"
+                  height="264"
                   loading="lazy"
                   decoding="async"
                   className="relative w-full h-full rounded-xl sm:rounded-2xl object-cover border border-white/20 shadow-xl transition-all duration-500 group-hover:scale-[1.02]"
@@ -131,7 +133,7 @@ export default function About() {
 
               {/* Core Philosophy Quote if available */}
               {about.philosophy && (
-                <div className="mt-4 pt-3.5 border-t border-white/10 flex items-start gap-2.5 text-xs sm:text-sm text-cyan-300/90 italic font-medium bg-cyan-500/[0.04] p-3 rounded-xl border border-cyan-500/20">
+                <div className="mt-4 pt-3.5 border-t border-white/10 flex items-start gap-2.5 text-xs sm:text-sm text-[var(--accent-primary)] italic font-medium bg-[var(--accent-subtle)] p-3 rounded-xl border border-[var(--accent-border)]">
                   <Quote size={16} className="text-[var(--accent-primary)] flex-shrink-0 mt-0.5" />
                   <span>{about.philosophy}</span>
                 </div>
@@ -182,7 +184,7 @@ export default function About() {
             <GlassCard
               key={index}
               glowVariant={item.glowVariant}
-              hasLaserLine={true}
+              hasLaserLine={false}
               className={`reveal-scale delay-${(index + 1) * 100} p-5 sm:p-7 flex flex-col justify-between`}
             >
               <div>

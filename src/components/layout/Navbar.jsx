@@ -43,6 +43,15 @@ export default function Navbar({ onOpenResume }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileMenuOpen]);
+
   const navLinks = [
     { name: 'About', href: '#about' },
     { name: 'Skills', href: '#skills' },
@@ -77,7 +86,7 @@ export default function Navbar({ onOpenResume }) {
                   {hero.name || 'Abdul Sami'}
                 </span>
                 <span className="hidden sm:inline-flex flex-shrink-0">
-                  <Badge variant="emerald" size="sm" hasBeacon>
+                  <Badge variant="accent" size="sm" hasBeacon>
                     Available for Hire
                   </Badge>
                 </span>
@@ -90,7 +99,7 @@ export default function Navbar({ onOpenResume }) {
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-5 lg:gap-7">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-5 lg:gap-7">
           <ul className="flex items-center gap-4 lg:gap-6 list-none m-0 p-0">
             {navLinks.map((link) => {
               const isActive = activeSection === link.href.substring(1);
@@ -105,6 +114,7 @@ export default function Navbar({ onOpenResume }) {
                     } after:content-[''] after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:bg-gradient-to-r after:from-[var(--accent-primary)] after:to-[var(--accent-secondary)] ${
                       isActive ? 'after:w-full' : 'after:w-0 hover:after:w-full'
                     } after:transition-all after:duration-300`}
+                    aria-current={isActive ? 'location' : undefined}
                   >
                     {link.name}
                   </a>
@@ -155,8 +165,9 @@ export default function Navbar({ onOpenResume }) {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 border border-white/15 text-slate-200 hover:text-[var(--accent-primary)] hover:border-[var(--accent-border)] hover:bg-white/10 active:scale-90 transition-all duration-200 cursor-pointer shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
-            aria-label="Toggle Menu"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileMenuOpen ? (
               <X size={20} className="text-[var(--accent-primary)] transition-transform duration-200 rotate-90" />
@@ -168,11 +179,10 @@ export default function Navbar({ onOpenResume }) {
       </div>
 
       {/* Mobile Menu Overlay / Dropdown Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-16 sm:top-20 bg-[#06080e]/95 backdrop-blur-2xl border-b border-white/10 px-5 sm:px-6 py-5 flex flex-col gap-2.5 shadow-2xl animate-fade-in max-h-[calc(100vh-4rem)] sm:max-h-[calc(100vh-5rem)] overflow-y-auto z-40">
+      <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!mobileMenuOpen} className="md:hidden fixed inset-x-0 top-16 sm:top-20 bg-[#06080e]/95 backdrop-blur-2xl border-b border-white/10 px-5 sm:px-6 py-5 flex flex-col gap-2.5 shadow-2xl animate-fade-in max-h-[calc(100vh-4rem)] sm:max-h-[calc(100vh-5rem)] overflow-y-auto z-40">
           {/* Mobile Availability Badge */}
           <div className="mb-2">
-            <Badge variant="emerald" size="md" hasBeacon>
+            <Badge variant="accent" size="md" hasBeacon>
               Available for Hire
             </Badge>
           </div>
@@ -189,6 +199,7 @@ export default function Navbar({ onOpenResume }) {
                     ? 'text-[var(--accent-primary)] font-bold translate-x-2'
                     : 'text-slate-200 hover:text-[var(--accent-primary)] hover:translate-x-1'
                 }`}
+                aria-current={isActive ? 'location' : undefined}
               >
                 {link.name}
               </a>
@@ -233,8 +244,7 @@ export default function Navbar({ onOpenResume }) {
               </a>
             </div>
           </div>
-        </div>
-      )}
+      </nav>
     </header>
   );
 }

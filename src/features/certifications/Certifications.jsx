@@ -71,7 +71,7 @@ export default function Certifications() {
               <GlassCard
                 key={item.id || idx}
                 glowVariant={config.glowVariant}
-                hasLaserLine={true}
+                hasLaserLine={false}
                 className={`reveal-scale delay-${(idx + 1) * 100} p-5 sm:p-7 flex flex-col justify-between`}
               >
                 <div>

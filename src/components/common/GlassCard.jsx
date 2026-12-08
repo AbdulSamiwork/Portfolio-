@@ -5,7 +5,7 @@ import React from 'react';
  * Encapsulates luxury glassmorphism surface, top laser beam, and smooth hover glow animations.
  *
  * @param {Object} props
- * @param {'emerald' | 'purple' | 'cyan' | 'amber' | 'none'} [props.glowVariant='emerald'] - Color theme for hover effects
+ * @param {'accent' | 'emerald' | 'purple' | 'cyan' | 'amber' | 'none'} [props.glowVariant='emerald'] - Color theme for hover effects
  * @param {boolean} [props.hasLaserLine=true] - Whether to show the top laser accent line
  * @param {string} [props.className] - Additional Tailwind classes
  * @param {function} [props.onClick] - Click handler
@@ -20,6 +20,7 @@ export default function GlassCard({
   ...rest
 }) {
   const variantClassMap = {
+    accent: 'card-animated-accent',
     emerald: 'card-animated-emerald',
     purple: 'card-animated-purple',
     cyan: 'card-animated-cyan',
@@ -28,6 +29,7 @@ export default function GlassCard({
   };
 
   const laserLineGradients = {
+    accent: 'from-transparent via-[var(--accent-primary)]/80 to-transparent',
     emerald: 'from-transparent via-emerald-400/80 to-transparent',
     purple: 'from-transparent via-purple-400/80 to-transparent',
     cyan: 'from-transparent via-cyan-400/80 to-transparent',

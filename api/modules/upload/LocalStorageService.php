@@ -6,9 +6,9 @@ class LocalStorageService
     {
         $dir = __DIR__ . '/../../uploads/';
         if (!is_dir($dir)) {
-            @mkdir($dir, 0777, true);
+            @mkdir($dir, 0755, true);
         }
-        @chmod($dir, 0777);
+        @chmod($dir, 0755);
         return $dir;
     }
 
@@ -32,7 +32,7 @@ class LocalStorageService
         }
 
         if ($moved) {
-            @chmod($targetPath, 0666);
+            @chmod($targetPath, 0644);
             return [
                 'filename' => $newFileName,
                 'url'      => self::getPublicFileUrl($newFileName),
@@ -50,7 +50,7 @@ class LocalStorageService
         $targetPath = $uploadDir . $newFileName;
 
         if (@file_put_contents($targetPath, $decodedBytes) !== false) {
-            @chmod($targetPath, 0666);
+            @chmod($targetPath, 0644);
             return [
                 'filename' => $newFileName,
                 'url'      => self::getPublicFileUrl($newFileName),

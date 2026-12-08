@@ -6,18 +6,30 @@
 
 -- 1. PORTFOLIO PROJECTS: Add Live Demo URL, Show Demo Toggle, and In Progress Status
 ALTER TABLE `portfolio_projects` 
-  ADD COLUMN IF NOT EXISTS `demo_url` VARCHAR(255) DEFAULT 'https://github.com/Abdul-Sami1122',
-  ADD COLUMN IF NOT EXISTS `show_demo` TINYINT(1) DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS `demo_url` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `show_demo` TINYINT(1) DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `is_in_progress` TINYINT(1) DEFAULT 0;
 
--- Optional: Update existing project 1 with Live Demo URL & In Progress status
-UPDATE `portfolio_projects` 
-SET 
-  `demo_url` = 'https://suchi-chakki.vercel.app/',
-  `show_demo` = 1,
-  `is_in_progress` = 1
-WHERE `id` = 1;
+ALTER TABLE `portfolio_projects`
+  ADD COLUMN IF NOT EXISTS `demo_type` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_button_label` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_platform` VARCHAR(60) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_file_format` VARCHAR(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_version` VARCHAR(60) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_file_size` VARCHAR(60) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_source` VARCHAR(2048) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demo_dependencies` VARCHAR(1000) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `installation_guide_title` VARCHAR(160) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `installation_guide_content` LONGTEXT DEFAULT NULL;
 
+UPDATE `portfolio_projects`
+SET `demo_type` = CASE WHEN `show_demo` = 1 AND COALESCE(`demo_url`, '') <> '' THEN 'live' ELSE 'none' END
+WHERE `demo_type` IS NULL OR `demo_type` = '';
+
+ALTER TABLE `portfolio_projects`
+  MODIFY COLUMN `demo_type` VARCHAR(32) NOT NULL DEFAULT 'none';
+
+ALTER TABLE `portfolio_projects` MODIFY COLUMN `demo_url` VARCHAR(2048) DEFAULT NULL;
 
 -- 2. PORTFOLIO ABOUT: Add Philosophy, Education Stats, and Experience Metrics
 ALTER TABLE `portfolio_about`
@@ -76,14 +88,14 @@ CREATE TABLE IF NOT EXISTS `portfolio_testimonials` (
   `rating` INT DEFAULT 5,
   `content` TEXT NOT NULL,
   `date` VARCHAR(50) DEFAULT NULL,
-  `verified` TINYINT(1) DEFAULT 1
+  `verified` TINYINT(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Seed default testimonials if table is empty
-INSERT IGNORE INTO `portfolio_testimonials` (`id`, `name`, `role`, `company`, `avatar`, `rating`, `content`, `date`, `verified`) VALUES
-(1, 'Sarah Jenkins', 'CTO at HealthTech AI Solutions', 'HealthTech AI (USA)', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200', 5, 'Abdul Sami transformed our medical diagnostic workflow with a custom deep learning CNN model that achieved 98.4% accuracy. His ability to deliver production-ready full-stack applications with elegant UI is exceptional.', 'July 2026', 1),
-(2, 'David Miller', 'VP of Product at CloudScale Commerce', 'CloudScale Inc (UK)', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200', 5, 'Working with Sami on our decoupled Core PHP & React e-commerce engine was a seamless experience. He optimized database queries, reducing response times by 65%. Highly recommended for complex full-stack web architecture!', 'June 2026', 1),
-(3, 'Dr. Elena Rostova', 'Lead Data Scientist at Neural Analytics', 'Neural Analytics (Germany)', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=200', 5, 'Sami''s expertise in PyTorch, Scikit-Learn, and Azure ML pipelines is top tier. He built a high-throughput time-series forecasting model that exceeded our benchmark standards.', 'May 2026', 1);
+ALTER TABLE `portfolio_testimonials`
+  ADD COLUMN IF NOT EXISTS `verified` TINYINT(1) DEFAULT 0;
+
+-- Keep all testimonial text, but require manual review before any are shown publicly.
+UPDATE `portfolio_testimonials` SET `verified` = 0;
 
 -- 7. MESSAGES TABLE (Contact Form Submissions)
 CREATE TABLE IF NOT EXISTS `portfolio_messages` (
@@ -102,6 +114,7 @@ CREATE TABLE IF NOT EXISTS `portfolio_messages` (
 ALTER TABLE `portfolio_hero` MODIFY `profile_image` VARCHAR(1000) NOT NULL;
 ALTER TABLE `portfolio_hero` MODIFY `resume_url` VARCHAR(1000) DEFAULT '/resume_abdul_sami.pdf';
 ALTER TABLE `portfolio_projects` MODIFY `image` VARCHAR(1000) NOT NULL;
+ALTER TABLE `portfolio_projects` ADD COLUMN IF NOT EXISTS `video_url` VARCHAR(2048) DEFAULT NULL;
 ALTER TABLE `portfolio_testimonials` MODIFY `avatar` VARCHAR(1000) NOT NULL;
 
 -- 9. Fix existing project image: Replace localhost URL with Cloudinary CDN URL

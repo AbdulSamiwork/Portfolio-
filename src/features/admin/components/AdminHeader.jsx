@@ -23,7 +23,7 @@ export default function AdminHeader({
 
   return (
     <header className="admin-top-header">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+      <div className="admin-header-title" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           style={{
@@ -45,7 +45,7 @@ export default function AdminHeader({
       </div>
 
       {/* Header Live Search Input Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', background: '#0f172a', border: '1px solid #475569', borderRadius: '20px', padding: '0.4rem 0.85rem', gap: '0.5rem', width: '240px' }}>
+      <div className="admin-header-search" style={{ display: 'flex', alignItems: 'center', background: '#0f172a', border: '1px solid #475569', borderRadius: '20px', padding: '0.4rem 0.85rem', gap: '0.5rem', width: '240px' }}>
         <Search size={15} style={{ color: '#94a3b8' }} />
         <input
           type="text"
@@ -63,6 +63,7 @@ export default function AdminHeader({
 
       {/* Dynamic 4-Theme Color Scheme Selector */}
       <div
+        className="admin-theme-switcher"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -128,14 +129,14 @@ export default function AdminHeader({
       )}
 
       {/* Right Action Buttons */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <div className="admin-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
         <button
           onClick={handleClose}
           className="btn btn-secondary btn-sm"
           style={{ fontSize: '0.8rem' }}
           title="Close Admin Panel and view live portfolio"
         >
-          <Eye size={14} /> Preview Live Site
+          <Eye size={14} /> <span className="admin-action-label">Preview Live Site</span>
         </button>
         <button
           onClick={handleResetDefaults}
@@ -143,7 +144,7 @@ export default function AdminHeader({
           style={{ fontSize: '0.8rem', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)' }}
           title="Reset all content to defaults"
         >
-          <RotateCcw size={14} /> Reset Defaults
+          <RotateCcw size={14} /> <span className="admin-action-label">Reset Defaults</span>
         </button>
         <button
           onClick={handleClose}

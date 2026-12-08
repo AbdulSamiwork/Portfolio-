@@ -19,10 +19,10 @@ export const projectsDefaults = [
       "High-performance React interface communicating asynchronously with custom Core PHP endpoints.",
       "Complex data management for inventory, workflow tracking, and record keeping backed by MySQL."
     ],
-    "github": "https://github.com/Abdul-Sami1122",
-    "demo": "https://github.com/Abdul-Sami1122",
-    "showDemo": true,
-    "demoUrl": "https://github.com/Abdul-Sami1122",
+    "github": "",
+    "demo": "",
+    "showDemo": false,
+    "demoUrl": "",
     "isInProgress": false
   },
   {
@@ -45,10 +45,10 @@ export const projectsDefaults = [
       "Custom Core PHP API backend handling order creation, inventory sync, and secure payloads.",
       "Optimized MySQL queries for fast catalog rendering and payload transmission."
     ],
-    "github": "https://github.com/Abdul-Sami1122",
-    "demo": "https://github.com/Abdul-Sami1122",
-    "showDemo": true,
-    "demoUrl": "https://github.com/Abdul-Sami1122",
+    "github": "",
+    "demo": "",
+    "showDemo": false,
+    "demoUrl": "",
     "isInProgress": true
   },
   {
@@ -71,8 +71,8 @@ export const projectsDefaults = [
       "Re-architected traditional ML baseline into a custom multi-layer Deep Neural Network.",
       "Rigorous normalization, feature scaling, and model evaluation metrics (ROC-AUC, Precision, Recall)."
     ],
-    "github": "https://github.com/Abdul-Sami1122",
-    "demo": "#",
+    "github": "",
+    "demo": "",
     "showDemo": false,
     "demoUrl": "",
     "isInProgress": false
@@ -98,10 +98,10 @@ export const projectsDefaults = [
       "Re-implemented neural network architecture to evaluate non-linear feature transformation vs linear baseline.",
       "Visualized loss convergence curves across training epochs using custom Matplotlib scripts."
     ],
-    "github": "https://github.com/Abdul-Sami1122",
-    "demo": "#",
-    "showDemo": true,
-    "demoUrl": "https://github.com/Abdul-Sami1122",
+    "github": "",
+    "demo": "",
+    "showDemo": false,
+    "demoUrl": "",
     "isInProgress": true
   }
 ];

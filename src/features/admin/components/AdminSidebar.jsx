@@ -47,8 +47,8 @@ export default function AdminSidebar({
         </div>
         <div style={{ overflow: 'hidden' }}>
           <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.98rem', whiteSpace: 'nowrap' }}>Control Panel</div>
-          <div style={{ fontSize: '0.72rem', color: '#34d399', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
-            <span className="pulse-dot" style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
+          <div style={{ fontSize: '0.72rem', color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
+            <span className="pulse-dot" style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-primary)', display: 'inline-block' }} />
             Session Active
           </div>
         </div>
@@ -73,7 +73,7 @@ export default function AdminSidebar({
                 style={{
                   padding: '0.15rem 0.5rem',
                   borderRadius: '12px',
-                  background: activeTab === item.id ? 'var(--cyan-accent)' : 'rgba(255, 255, 255, 0.08)',
+                  background: activeTab === item.id ? 'var(--accent-primary)' : 'rgba(255, 255, 255, 0.08)',
                   color: activeTab === item.id ? '#07090e' : '#94a3b8',
                   fontSize: '0.72rem',
                   fontWeight: 700,
@@ -94,9 +94,9 @@ export default function AdminSidebar({
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                background: 'rgba(0, 242, 254, 0.15)',
-                border: '1px solid var(--cyan-accent)',
-                color: 'var(--cyan-accent)',
+                background: 'var(--accent-subtle)',
+                border: '1px solid var(--accent-border)',
+                color: 'var(--accent-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

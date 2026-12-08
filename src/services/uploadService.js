@@ -50,11 +50,12 @@ export function readFileAsDataUrl(rawFile) {
 export async function uploadFile(file, authToken) {
   if (!file) return null;
 
+  const isVideo = file.type.startsWith('video/');
   let localDataUrl = null;
   if (file.type.startsWith('image/')) {
     localDataUrl = await compressImage(file);
   }
-  if (!localDataUrl) {
+  if (!localDataUrl && !isVideo) {
     localDataUrl = await readFileAsDataUrl(file);
   }
 
@@ -66,7 +67,6 @@ export async function uploadFile(file, authToken) {
     const token = authToken || localStorage.getItem(AUTH_KEY);
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
-      headers['X-Auth-Token'] = token;
     }
     const res = await fetch(`${API_BASE_URL}/endpoints/upload.php`, {
       method: 'POST',
@@ -108,6 +108,9 @@ export async function uploadFile(file, authToken) {
   } catch (cloudErr) {
     console.warn('[Cloudinary Direct Upload Error]:', cloudErr);
   }
+
+  // Keep videos on Cloudinary; never store a large video as a data URL.
+  if (isVideo) return null;
 
   // 3. LAST RESORT: Local DataURL Fallback
   console.warn('[Upload] All upload strategies failed, using local DataURL fallback');

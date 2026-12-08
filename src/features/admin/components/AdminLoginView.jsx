@@ -22,7 +22,7 @@ export default function AdminLoginView({
           textAlign: 'center',
           borderRadius: '16px',
           background: 'rgba(13, 19, 33, 0.95)',
-          border: '1px solid rgba(0, 242, 254, 0.25)',
+          border: '1px solid var(--accent-border)',
           boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
         }}
       >
@@ -31,7 +31,7 @@ export default function AdminLoginView({
             width: '64px',
             height: '64px',
             borderRadius: '50%',
-            background: 'rgba(0, 242, 254, 0.12)',
+            background: 'var(--accent-subtle)',
             color: 'var(--cyan-accent)',
             display: 'flex',
             alignItems: 'center',

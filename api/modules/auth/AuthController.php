@@ -1,99 +1,60 @@
 <?php
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Response.php';
-require_once __DIR__ . '/../../core/EnvLoader.php';
+require_once __DIR__ . '/../../core/RateLimiter.php';
 
 class AuthController {
     public static function login() {
-        EnvLoader::load();
+        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        if (!RateLimiter::allow('admin-login', $ip, 5, 900)) {
+            header('Retry-After: 900');
+            Response::error('Too many login attempts. Try again later.', 429);
+        }
         $data = Response::getJsonInput();
-        $username = $data['username'] ?? '';
-        $password = $data['password'] ?? '';
-        $adminFallbackPass = EnvLoader::get('ADMIN_FALLBACK_PASSWORD', '');
-        $adminEmail = EnvLoader::get('ADMIN_EMAIL', '');
-        $demoToken = EnvLoader::get('DEMO_SESSION_TOKEN', 'demo_admin_session_token_12345');
-
-        if (empty($username) || empty($password)) {
-            Response::error("Username and password are required.");
+        $username = trim((string)($data['username'] ?? ''));
+        $password = (string)($data['password'] ?? '');
+        if ($username === '' || $password === '' || strlen($username) > 100 || strlen($password) > 1024) {
+            Response::error('Username and password are required.', 400);
         }
 
         $db = Database::getInstance();
-
-        if (!$db) {
-            // Demo fallback mode if MySQL server is offline during initial frontend testing
-            if (($username === 'admin' || $username === $adminEmail || strtolower($username) === 'sami') && $password === $adminFallbackPass) {
-                $token = $demoToken;
-                Response::json([
-                    "status" => "success",
-                    "message" => "Admin authentication successful.",
-                    "token" => $token,
-                    "user" => [
-                        "username" => "admin",
-                        "email" => "sb850839@gmail.com",
-                        "role" => "admin"
-                    ]
-                ]);
-            } else {
-                Response::unauthorized("Invalid admin credentials.");
-            }
-        }
-
-        // MySQL Auth Procedure
-        $query = "SELECT id, username, email, password_hash, role FROM users WHERE username = :user1 OR email = :user2 OR username = 'admin' LIMIT 1";
-        $stmt = $db->prepare($query);
-        $stmt->bindParam(":user1", $username);
-        $stmt->bindParam(":user2", $username);
-        $stmt->execute();
-
-        if ($stmt->rowCount() > 0) {
+        if (!$db) Response::error('Authentication service is unavailable.', 503);
+        try {
+            $stmt = $db->prepare("SELECT id, username, email, password_hash, role FROM users WHERE username = :username OR email = :email LIMIT 1");
+            $stmt->execute([':username' => $username, ':email' => $username]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            $isValidPassword = password_verify($password, $row['password_hash']) 
-                || $password === $adminFallbackPass;
-
-            if ($isValidPassword) {
-                $token = bin2hex(random_bytes(32));
-                $updateQuery = "UPDATE users SET auth_token = :token WHERE id = :id";
-                $updateStmt = $db->prepare($updateQuery);
-                $updateStmt->bindParam(":token", $token);
-                $updateStmt->bindParam(":id", $row['id']);
-                $updateStmt->execute();
-
-                Response::json([
-                    "status" => "success",
-                    "message" => "Admin authentication successful.",
-                    "token" => $token,
-                    "user" => [
-                        "id" => $row['id'],
-                        "username" => $row['username'],
-                        "email" => $row['email'],
-                        "role" => $row['role']
-                    ]
-                ]);
-            } else {
-                Response::unauthorized("Invalid admin password.");
+            if (!$row || $row['role'] !== 'admin' || !password_verify($password, $row['password_hash'])) {
+                Response::unauthorized('Invalid username or password.');
             }
-        } else {
-            Response::unauthorized("User account not found.");
+
+            $token = bin2hex(random_bytes(32));
+            $tokenHash = hash('sha256', $token);
+            $expiresAt = gmdate('Y-m-d H:i:s', time() + 8 * 60 * 60);
+            $update = $db->prepare('UPDATE users SET auth_token = :token, auth_token_expires_at = :expires WHERE id = :id');
+            $update->execute([':token' => $tokenHash, ':expires' => $expiresAt, ':id' => $row['id']]);
+
+            Response::json([
+                'status' => 'success',
+                'message' => 'Admin authentication successful.',
+                'token' => $token,
+                'expiresAt' => gmdate('c', strtotime($expiresAt)),
+                'user' => ['id' => $row['id'], 'username' => $row['username'], 'email' => $row['email'], 'role' => $row['role']]
+            ]);
+        } catch (PDOException $e) {
+            error_log('[AuthController] ' . $e->getMessage());
+            Response::error('Authentication service requires a database update.', 503);
         }
     }
 
     public static function logout() {
         $headers = function_exists('getallheaders') ? getallheaders() : [];
-        $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
-        
-        $token = null;
-        if (preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
-            $token = $matches[1];
-        }
-
-        if ($token) {
+        $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        if (preg_match('/^Bearer\s+([a-f0-9]{64})$/i', trim($authHeader), $matches)) {
             $db = Database::getInstance();
-            if ($db) {
-                $stmt = $db->prepare("UPDATE users SET auth_token = NULL WHERE auth_token = :token");
-                $stmt->execute([':token' => $token]);
-            }
+            if (!$db) Response::error('Authentication service is unavailable.', 503);
+            $stmt = $db->prepare('UPDATE users SET auth_token = NULL, auth_token_expires_at = NULL WHERE auth_token = :token');
+            $stmt->execute([':token' => hash('sha256', $matches[1])]);
         }
-
-        Response::success(null, "Admin logged out successfully.");
+        Response::success(null, 'Admin logged out successfully.');
     }
 }

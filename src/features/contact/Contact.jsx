@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { Mail, Phone, MapPin, Send, Github, Linkedin, CheckCircle2, MessageSquare, Sparkles } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Github, Linkedin, CheckCircle2, Sparkles, LoaderCircle } from 'lucide-react';
 import SectionHeader from '../../components/common/SectionHeader';
 import { FormInput, FormTextarea, FormSelect } from '../../components/common/FormControls';
 import SectionSkeleton from '../../components/common/SectionSkeleton';
@@ -10,6 +10,9 @@ export default function Contact() {
   const hero = portfolioData?.hero || {};
 
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submittedName, setSubmittedName] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,27 +28,26 @@ export default function Contact() {
     );
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-
-    sendMessage({
-      name: formData.name,
-      email: formData.email,
-      subject: formData.projectType,
-      message: formData.message,
-    });
-
-    setFormSubmitted(true);
-    setTimeout(() => {
-      setFormSubmitted(false);
-      setFormData({
-        name: '',
-        email: '',
-        projectType: 'Full-Stack Web Development',
-        message: '',
-      });
-    }, 4000);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setFormError('');
+    try {
+      const website = e.currentTarget.elements.website?.value || '';
+      const result = await sendMessage({ ...formData, subject: formData.projectType, website });
+      if (!result?.ok) {
+        setFormError(result?.message || 'Unable to send your message. Please try again.');
+        return;
+      }
+      setSubmittedName(formData.name);
+      setFormSubmitted(true);
+      setFormData({ name: '', email: '', projectType: 'Full-Stack Web Development', message: '' });
+    } catch {
+      setFormError('Network error. Your message was not sent. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const projectOptions = [
@@ -97,9 +99,9 @@ export default function Contact() {
 
                 <a
                   href={`tel:${hero.phone || '+92-3228483029'}`}
-                  className="flex items-center gap-3.5 text-slate-200 hover:text-emerald-400 transition-all duration-200 hover:scale-[1.01] hover:bg-white/5 p-3 rounded-2xl group border border-white/5 hover:border-white/15"
+                  className="flex items-center gap-3.5 text-slate-200 hover:text-[var(--accent-primary)] transition-all duration-200 hover:scale-[1.01] hover:bg-white/5 p-3 rounded-2xl group border border-white/5 hover:border-[var(--accent-border)]"
                 >
-                  <div className="p-2.5 bg-emerald-400/10 text-emerald-400 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 border border-emerald-400/30">
+                  <div className="p-2.5 bg-[var(--accent-subtle)] text-[var(--accent-primary)] rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 border border-[var(--accent-border)]">
                     <Phone size={18} />
                   </div>
                   <div>
@@ -152,27 +154,33 @@ export default function Contact() {
                 Send a Direct Message
               </h3>
               <p className="text-xs sm:text-sm text-slate-400 mb-6">
-                Fill out this form and your message will be dispatched directly to my inbox and recorded in my dashboard.
+                Fill out this form and your message will be saved to my dashboard so I can follow up.
               </p>
 
               {formSubmitted ? (
-                <div className="p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center animate-fade-in my-6">
+                <div role="status" aria-live="polite" className="p-6 sm:p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center animate-fade-in my-6">
                   <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
                     <CheckCircle2 size={24} />
                   </div>
                   <h4 className="text-lg font-bold font-heading text-white mb-1">
-                    Message Dispatched Successfully!
+                    Message Received!
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-300">
-                    Thank you for reaching out, {formData.name || 'friend'}. I typically reply within 12–24 hours.
+                    Thank you for reaching out, {submittedName || 'friend'}. I typically reply within 12–24 hours.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <div aria-hidden="true" className="sr-only">
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormInput
                       label="YOUR NAME"
                       required
+                      name="name"
+                      autoComplete="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Alex Morgan"
@@ -182,6 +190,8 @@ export default function Contact() {
                       label="YOUR EMAIL"
                       type="email"
                       required
+                      name="email"
+                      autoComplete="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="alex@organization.com"
@@ -190,6 +200,7 @@ export default function Contact() {
 
                   <FormSelect
                     label="NATURE OF INQUIRY"
+                    name="projectType"
                     value={formData.projectType}
                     onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
                     options={projectOptions}
@@ -198,17 +209,23 @@ export default function Contact() {
                   <FormTextarea
                     label="YOUR MESSAGE"
                     required
+                    name="message"
                     rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Tell me about your application goals or engineering inquiry..."
                   />
 
+                  {formError && <p role="alert" className="text-sm text-rose-300">{formError}</p>}
+
                   <button
                     type="submit"
+                    disabled={isSubmitting}
+                    aria-busy={isSubmitting}
                     className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold font-heading text-slate-950 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] shadow-[0_0_20px_var(--accent-glow)] transition-all duration-300 hover:scale-[1.01] active:scale-95 cursor-pointer mt-1 btn-shimmer"
                   >
-                    <Send size={15} /> Send Message
+                    {isSubmitting ? <LoaderCircle size={15} className="animate-spin" /> : <Send size={15} />}
+                    {isSubmitting ? 'Sending…' : 'Send Message'}
                   </button>
                 </form>
               )}

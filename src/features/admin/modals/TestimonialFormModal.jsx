@@ -8,7 +8,8 @@ export default function TestimonialFormModal({
   setTestiForm,
   onSave,
   onClose,
-  inputStyle
+  inputStyle,
+  saving = false
 }) {
   if (!isOpen) return null;
 
@@ -111,11 +112,15 @@ export default function TestimonialFormModal({
                 placeholder="Type the client recommendation quote..."
               />
             </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#cbd5e1', marginTop: '1rem' }}>
+              <input type="checkbox" checked={Boolean(testiForm.verified)} onChange={(e) => setTestiForm({ ...testiForm, verified: e.target.checked })} />
+              I have verified this testimonial and have permission to publish it
+            </label>
           </div>
 
           <div className="admin-modal-footer">
             <button type="button" onClick={onClose} className="btn btn-secondary btn-sm">Cancel</button>
-            <button type="submit" className="btn btn-primary btn-sm"><Save size={14} /> Save Testimonial</button>
+            <button type="submit" disabled={saving} className="btn btn-primary btn-sm"><Save size={14} /> {saving ? 'Saving…' : 'Save Testimonial'}</button>
           </div>
         </form>
       </div>

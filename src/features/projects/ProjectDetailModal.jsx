@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Github, ExternalLink, CheckCircle2, Share2, Copy, Check } from 'lucide-react';
+import { X, Github, CheckCircle2, Share2, Copy, Check } from 'lucide-react';
+import ProjectDemoActions from './ProjectDemoActions.jsx';
+import { getProjectCategoryLabel } from './projectCategories.js';
 
 export default function ProjectDetailModal({ project, onClose }) {
   const [copied, setCopied] = useState(false);
+  const [videoPlaybackError, setVideoPlaybackError] = useState(false);
+
+  useEffect(() => {
+    setVideoPlaybackError(false);
+  }, [project?.id, project?.videoUrl]);
 
   // Synchronize Modal Keyboard and Scroll Lock
   useEffect(() => {
@@ -75,6 +82,11 @@ export default function ProjectDetailModal({ project, onClose }) {
 
   if (!project) return null;
 
+  const isExternalUrl = (value) => {
+    try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+  };
+  const githubUrl = isExternalUrl(project.github) && new URL(project.github).hostname === 'github.com' && new URL(project.github).pathname.split('/').filter(Boolean).length >= 2 ? project.github : '';
+
   const highlightsList = Array.isArray(project.highlights)
     ? project.highlights
     : typeof project.highlights === 'string'
@@ -90,9 +102,18 @@ export default function ProjectDetailModal({ project, onClose }) {
   const cat = (project.category || 'web').toLowerCase().trim();
   const isCloud = cat === 'cloud' || cat === 'tools';
   const isAi = cat === 'ai';
+  const isWeb = cat === 'web';
+  const hasCloudinaryVideo = (() => {
+    try {
+      const url = new URL(project.videoUrl || '');
+      return url.protocol === 'https:' && url.hostname === 'res.cloudinary.com';
+    } catch {
+      return false;
+    }
+  })();
 
   const shareOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://abdulsami.tech';
-  const shareUrl = `${shareOrigin}/?project=${encodeURIComponent(project.id)}`;
+  const shareUrl = `${shareOrigin}/share.php?project=${encodeURIComponent(project.id)}`;
   const shareText = `Check out "${project.title}" by Abdul Sami (Full-Stack & AI Specialist): ${shareUrl}`;
 
   const handleCopyLink = () => {
@@ -168,10 +189,12 @@ export default function ProjectDetailModal({ project, onClose }) {
                   ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40'
                   : isAi
                   ? 'bg-purple-500/20 text-purple-200 border-purple-400/40'
-                  : 'bg-emerald-400/20 text-emerald-300 border-emerald-400/40'
+                  : isWeb
+                  ? 'bg-emerald-400/20 text-emerald-300 border-emerald-400/40'
+                  : 'bg-[var(--accent-subtle)] text-[var(--accent-secondary)] border-[var(--accent-border)]'
               }`}
             >
-              {project.categoryBadge || (isCloud ? 'Cloud / DevOps' : isAi ? 'AI / ML System' : 'Full-Stack Web App')}
+              {project.categoryBadge || getProjectCategoryLabel(project.category, project.categoryLabel)}
             </span>
 
             {Boolean(project.isInProgress) && (
@@ -194,6 +217,39 @@ export default function ProjectDetailModal({ project, onClose }) {
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
             {project.summary}
           </p>
+
+          {hasCloudinaryVideo && (
+            <div className="mb-6">
+              <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-[var(--accent-border)] bg-[#06080e] shadow-lg shadow-[var(--accent-subtle)]">
+                <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-white/10 text-xs font-semibold text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]" />
+                  Project video
+                </div>
+                {videoPlaybackError ? (
+                  <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
+                    <p className="m-0 text-sm text-slate-300">This video could not be played in the embedded player.</p>
+                    <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-2 text-sm font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-primary)] hover:text-slate-950">
+                      Open video directly
+                    </a>
+                  </div>
+                ) : (
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster={project.image || undefined}
+                    src={project.videoUrl}
+                    aria-label={`${project.title} project video`}
+                    onError={() => setVideoPlaybackError(true)}
+                    className="block w-full aspect-video bg-black object-contain"
+                    style={{ maxHeight: 'min(42vh, 300px)', accentColor: 'var(--accent-primary)' }}
+                  >
+                    Your browser does not support embedded video.
+                  </video>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Key Deliverables & Architecture */}
           {highlightsList.length > 0 && (
@@ -293,25 +349,16 @@ export default function ProjectDetailModal({ project, onClose }) {
 
           {/* Action Links Footer */}
           <div className="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-white/10">
-            <a
-              href={project.github || 'https://github.com/Abdul-Sami1122'}
+            {githubUrl && <a
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold font-heading text-slate-200 bg-white/5 border border-white/10 hover:border-white/30 hover:text-white hover:bg-white/10 transition-all duration-200 hover:scale-[1.01] active:scale-95"
             >
               <Github size={15} /> View Source Code
-            </a>
+            </a>}
 
-            {(project.showDemo !== false && project.showDemo !== 0 && project.showDemo !== '0') && (
-              <a
-                href={project.demoUrl || project.demo || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold font-heading text-slate-950 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] shadow-[0_0_20px_var(--accent-glow)] transition-all duration-200 hover:scale-[1.01] active:scale-95 btn-shimmer"
-              >
-                <ExternalLink size={15} /> Launch Live Demo
-              </a>
-            )}
+            <ProjectDemoActions project={project} />
 
             <button
               type="button"

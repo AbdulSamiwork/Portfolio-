@@ -78,15 +78,22 @@ class PortfolioController {
             }, $expRows);
 
             // Fetch Projects
-            $projStmt = $db->query("SELECT id, title, subtitle, category, category_badge as categoryBadge, image, tech_json, summary, highlights_json, github_url as github, demo_url as demoUrl, demo_url as demo, show_demo as showDemo, is_in_progress as isInProgress FROM portfolio_projects");
+            $projStmt = $db->query("SELECT id, title, subtitle, category, category_badge as categoryBadge, image, video_url as videoUrl, tech_json, summary, highlights_json, github_url as github, demo_url as demoUrl, demo_url as demo, show_demo as showDemo, is_in_progress as isInProgress, demo_type as demoType, demo_button_label as demoButtonLabel, demo_platform as demoPlatform, demo_file_format as demoFileFormat, demo_version as demoVersion, demo_file_size as demoFileSize, demo_source as demoSource, demo_dependencies as demoDependencies, installation_guide_title as installationGuideTitle, installation_guide_content as installationGuideContent FROM portfolio_projects");
             $projRows = $projStmt ? $projStmt->fetchAll() : [];
             $projects = array_map(function($p) {
                 $p['tech'] = json_decode($p['tech_json'] ?? '[]');
                 $p['highlights'] = json_decode($p['highlights_json'] ?? '[]');
                 $p['showDemo'] = isset($p['showDemo']) ? ((int)$p['showDemo'] !== 0) : true;
                 $p['isInProgress'] = !empty($p['isInProgress']) && ((int)$p['isInProgress'] !== 0);
-                $p['demoUrl'] = !empty($p['demoUrl']) ? $p['demoUrl'] : 'https://github.com/Abdul-Sami1122';
+                $p['demoUrl'] = !empty($p['demoUrl']) ? $p['demoUrl'] : '';
                 $p['demo'] = $p['demoUrl'];
+                if ($p['demoUrl'] === '') $p['showDemo'] = false;
+                if (!in_array($p['demoType'] ?? '', ['live', 'downloadable', 'none'], true)) {
+                    $p['demoType'] = !empty($p['showDemo']) && $p['demoUrl'] !== '' ? 'live' : 'none';
+                }
+                $guide = json_decode($p['installationGuideContent'] ?? '', true);
+                $p['installationGuide'] = is_array($guide) ? $guide : [];
+                unset($p['installationGuideTitle'], $p['installationGuideContent']);
                 unset($p['tech_json'], $p['highlights_json']);
                 return $p;
             }, $projRows);
@@ -118,7 +125,8 @@ class PortfolioController {
             ]);
 
         } catch (PDOException $e) {
-            Response::error($e->getMessage(), 500);
+            error_log('[PortfolioController] ' . $e->getMessage());
+            Response::error('Unable to load portfolio content.', 500);
         }
     }
 }

@@ -14,7 +14,7 @@ export default function HeroTab({
     <div className="admin-card">
       <form onSubmit={handleHeroSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         {/* Avatar Upload Card */}
-        <div style={{ background: 'rgba(0, 242, 254, 0.04)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(0, 242, 254, 0.2)', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
+        <div style={{ background: 'var(--accent-subtle)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--accent-border)', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
           <img src={heroForm.profileImage} alt="Avatar Preview" style={{ width: '76px', height: '76px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--cyan-accent)' }} />
           <div style={{ flexGrow: 1, minWidth: '220px' }}>
             <label style={{ fontSize: '0.82rem', color: 'var(--cyan-accent)', fontWeight: 600, marginBottom: '0.3rem', display: 'block' }}>
@@ -51,6 +51,16 @@ export default function HeroTab({
           <textarea rows={3} value={heroForm.bio} onChange={(e) => setHeroForm({ ...heroForm, bio: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} />
         </div>
 
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+          {[1, 2, 3].map((number) => (
+            <div className="admin-input-group" key={number}>
+              <label>Hero metric {number}</label>
+              <input aria-label={`Metric ${number} value`} value={heroForm[`metric${number}`]?.value || ''} onChange={(e) => setHeroForm({ ...heroForm, [`metric${number}`]: { ...(heroForm[`metric${number}`] || {}), value: e.target.value } })} placeholder="Value" style={inputStyle} />
+              <input aria-label={`Metric ${number} label`} value={heroForm[`metric${number}`]?.label || ''} onChange={(e) => setHeroForm({ ...heroForm, [`metric${number}`]: { ...(heroForm[`metric${number}`] || {}), label: e.target.value } })} placeholder="Label" style={{ ...inputStyle, marginTop: '0.5rem' }} />
+            </div>
+          ))}
+        </div>
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
           <div className="admin-input-group">
             <label>Primary CTA Text</label>
@@ -76,7 +86,7 @@ export default function HeroTab({
         {/* Contact & Social Channels Card */}
         <div style={{ background: 'rgba(52, 211, 153, 0.05)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(52, 211, 153, 0.25)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399', fontWeight: 700, fontSize: '0.95rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-primary)', fontWeight: 700, fontSize: '0.95rem' }}>
               <Mail size={18} /> Contact & Social Channels (Live Sync Across Site)
             </div>
             <span style={{ fontSize: '0.75rem', color: '#94a3b8', background: 'rgba(255,255,255,0.05)', padding: '0.2rem 0.6rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
@@ -104,7 +114,7 @@ export default function HeroTab({
 
             <div className="admin-input-group">
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Phone size={14} style={{ color: '#34d399' }} /> Phone / WhatsApp Number
+                <Phone size={14} style={{ color: 'var(--accent-primary)' }} /> Phone / WhatsApp Number
               </label>
               <input
                 type="text"
@@ -157,7 +167,7 @@ export default function HeroTab({
         </div>
 
         {/* Resume PDF Manager Card */}
-        <div style={{ background: 'rgba(0, 242, 254, 0.05)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(0, 242, 254, 0.25)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div style={{ background: 'var(--accent-subtle)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--accent-border)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--cyan-accent)', fontWeight: 700 }}>
             <FileText size={18} /> Official Resume / CV PDF Attachment Manager
           </div>

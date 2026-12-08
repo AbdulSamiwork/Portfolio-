@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 /**
  * Standard Form Label
  */
-export function FormLabel({ children, required, className = '' }) {
+export function FormLabel({ children, required, className = '', htmlFor }) {
   return (
-    <label className={`block text-xs font-semibold text-slate-300 mb-1.5 font-code uppercase tracking-wider ${className}`}>
+    <label htmlFor={htmlFor} className={`block text-xs font-semibold text-slate-300 mb-1.5 font-code uppercase tracking-wider ${className}`}>
       {children} {required && <span className="text-rose-400">*</span>}
     </label>
   );
@@ -19,20 +19,26 @@ export function FormInput({
   label,
   required,
   error,
+  id: providedId,
   className = '',
   ...props
 }) {
+  const generatedId = useId();
+  const id = providedId || generatedId;
   return (
     <div className="w-full">
-      {label && <FormLabel required={required}>{label}</FormLabel>}
+      {label && <FormLabel htmlFor={id} required={required}>{label}</FormLabel>}
       <input
+        id={id}
         required={required}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={`w-full px-4 py-2.5 sm:py-3 rounded-xl bg-slate-950/80 border ${
           error ? 'border-rose-500/50' : 'border-white/10 hover:border-white/20'
         } text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-subtle)] transition-all duration-200 ${className}`}
         {...props}
       />
-      {error && <span className="text-[11px] text-rose-400 mt-1 block">{error}</span>}
+      {error && <span id={`${id}-error`} className="text-[11px] text-rose-300 mt-1 block">{error}</span>}
     </div>
   );
 }
@@ -45,21 +51,27 @@ export function FormTextarea({
   required,
   error,
   rows = 4,
+  id: providedId,
   className = '',
   ...props
 }) {
+  const generatedId = useId();
+  const id = providedId || generatedId;
   return (
     <div className="w-full">
-      {label && <FormLabel required={required}>{label}</FormLabel>}
+      {label && <FormLabel htmlFor={id} required={required}>{label}</FormLabel>}
       <textarea
+        id={id}
         required={required}
         rows={rows}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={`w-full px-4 py-3 rounded-xl bg-slate-950/80 border ${
           error ? 'border-rose-500/50' : 'border-white/10 hover:border-white/20'
         } text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-subtle)] transition-all duration-200 resize-none h-32 sm:h-36 leading-relaxed custom-scrollbar ${className}`}
         {...props}
       />
-      {error && <span className="text-[11px] text-rose-400 mt-1 block">{error}</span>}
+      {error && <span id={`${id}-error`} className="text-[11px] text-rose-300 mt-1 block">{error}</span>}
     </div>
   );
 }
@@ -72,14 +84,18 @@ export function FormSelect({
   required,
   options = [],
   children,
+  id: providedId,
   className = '',
   ...props
 }) {
+  const generatedId = useId();
+  const id = providedId || generatedId;
   return (
     <div className="w-full">
-      {label && <FormLabel required={required}>{label}</FormLabel>}
+      {label && <FormLabel htmlFor={id} required={required}>{label}</FormLabel>}
       <div className="relative group">
         <select
+          id={id}
           required={required}
           className={`w-full pl-4 pr-10 py-2.5 sm:py-3 rounded-xl bg-slate-950/80 border border-white/10 hover:border-white/20 text-white text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-subtle)] transition-all duration-200 cursor-pointer appearance-none ${className}`}
           {...props}

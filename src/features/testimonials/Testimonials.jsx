@@ -6,7 +6,9 @@ import SectionSkeleton from '../../components/common/SectionSkeleton';
 
 export default function Testimonials() {
   const { portfolioData, isLoading } = usePortfolio();
-  const testimonials = portfolioData?.testimonials || [];
+  const testimonials = (portfolioData?.testimonials || []).filter((item) =>
+    item.verified === true || item.verified === 1 || item.verified === '1'
+  );
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);

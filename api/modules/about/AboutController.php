@@ -125,7 +125,8 @@ class AboutController {
             ], "About section updated successfully in database by " . ($adminUser['username'] ?? 'admin'));
 
         } catch (PDOException $e) {
-            Response::error("Database error: " . $e->getMessage(), 500);
+            error_log('[AboutController] ' . $e->getMessage());
+            Response::error('Unable to save about section changes.', 500);
         }
     }
 }

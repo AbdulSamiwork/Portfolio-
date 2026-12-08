@@ -22,7 +22,7 @@ export default function OverviewTab({
               {portfolioData.projects?.length || 0}
             </div>
           </div>
-          <div style={{ padding: '0.75rem', background: 'rgba(0, 242, 254, 0.1)', borderRadius: '12px', color: 'var(--cyan-accent)' }}>
+          <div style={{ padding: '0.75rem', background: 'var(--accent-subtle)', borderRadius: '12px', color: 'var(--accent-primary)' }}>
             <Rocket size={24} />
           </div>
         </div>
@@ -34,7 +34,7 @@ export default function OverviewTab({
               {portfolioData.skills?.length || 0}
             </div>
           </div>
-          <div style={{ padding: '0.75rem', background: 'rgba(52, 211, 153, 0.1)', borderRadius: '12px', color: '#34d399' }}>
+          <div style={{ padding: '0.75rem', background: 'var(--accent-subtle)', borderRadius: '12px', color: 'var(--accent-primary)' }}>
             <Code2 size={24} />
           </div>
         </div>
@@ -65,7 +65,7 @@ export default function OverviewTab({
       </div>
 
       {/* Quick Action Banner */}
-      <div className="admin-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', background: 'linear-gradient(135deg, rgba(0, 242, 254, 0.08), rgba(0, 0, 0, 0.4))', border: '1px solid rgba(0, 242, 254, 0.25)' }}>
+      <div className="admin-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', background: 'linear-gradient(135deg, var(--accent-subtle), rgba(0, 0, 0, 0.4))', border: '1px solid var(--accent-border)' }}>
         <div>
           <h3 style={{ fontSize: '1.2rem', color: '#fff', margin: 0, fontWeight: 700 }}>Quick Administrative Actions</h3>
           <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: '0.25rem 0 0 0' }}>Manage portfolio content dynamically or trigger instant backup downloads.</p>
@@ -75,7 +75,7 @@ export default function OverviewTab({
             onClick={() => {
               setModalType('project');
               setEditingId(null);
-              setProjectForm({ title: '', subtitle: '', category: 'web', categoryBadge: 'Full-Stack Web App', image: '/images/project_gristmill.webp', tech: '', summary: '', highlights: '', github: 'https://github.com/Abdul-Sami1122' });
+              setProjectForm({ title: '', subtitle: '', category: 'web', categoryLabel: 'Full-Stack Web', customCategory: '', categoryBadge: 'Full-Stack Web App', image: '/images/project_gristmill.webp', videoUrl: '', tech: '', summary: '', highlights: '', github: '', demoType: 'none', demoUrl: '', demoButtonLabel: '', demoPlatform: 'Windows', demoFileFormat: '.exe', installationGuide: { title: '', introduction: '', steps: '', screenshots: '', requirements: '', notes: '' } });
             }}
             className="btn btn-primary btn-sm"
           >

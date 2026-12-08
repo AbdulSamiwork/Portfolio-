@@ -2,17 +2,13 @@
 // Secure Public Media Streamer with Universal CORS & Inline Display
 require_once __DIR__ . '/../core/Cors.php';
 
-// Allow universal GET / HEAD for media streaming
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, HEAD, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+// Public media is readable without credentials; the shared CORS allowlist applies.
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+$fileName = isset($_GET['file']) ? basename((string)$_GET['file']) : '';
+if ($fileName !== '' && !preg_match('/^[a-zA-Z0-9._-]+\.(pdf|png|jpe?g|webp|svg)$/i', $fileName)) {
+    http_response_code(400);
     exit;
 }
-
-$fileName = isset($_GET['file']) ? basename($_GET['file']) : '';
 
 if (empty($fileName)) {
     http_response_code(400);

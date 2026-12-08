@@ -1,26 +1,153 @@
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .admin-sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
+    width: min(280px, 86vw);
+    min-width: min(280px, 86vw);
     z-index: 100000;
     transform: translateX(-100%);
+    box-shadow: 18px 0 48px rgba(0, 0, 0, 0.5);
   }
 
   .admin-sidebar.open {
     transform: translateX(0);
   }
 
+  .admin-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    border: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+  }
+
+  .admin-main-wrapper {
+    width: 100%;
+  }
+
   .mobile-toggle {
-    display: block !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-top-header {
+    height: auto;
+    min-height: 65px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    padding: 0.7rem 1rem;
+  }
+
+  .admin-header-title {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  .admin-header-search {
+    flex: 1 1 180px;
+    width: auto !important;
+    min-width: 0;
+  }
+
+  .admin-theme-switcher {
+    flex: 0 0 auto;
+  }
+
+  .admin-header-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .admin-content-area {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-top-header {
+    padding: 0.65rem 0.75rem;
+    gap: 0.55rem;
+  }
+
+  .admin-header-title {
+    flex: 1 1 calc(100% - 155px);
+    gap: 0.55rem !important;
+  }
+
+  .admin-header-title h2 {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95rem !important;
+  }
+
+  .admin-theme-switcher {
+    gap: 0.35rem !important;
+    padding: 0.3rem 0.5rem !important;
+  }
+
+  .admin-theme-switcher button {
+    flex: 0 0 auto;
+  }
+
+  .admin-header-search {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .admin-header-actions {
+    order: 4;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 0.45rem !important;
+  }
+
+  .admin-header-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.4rem 0.55rem;
+  }
+
+  .admin-action-label {
+    display: none;
+  }
+
+  .admin-content-area {
+    padding: 0.85rem;
+  }
+
+  .admin-table {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    white-space: nowrap;
+  }
+
+  .admin-card {
+    max-width: 100%;
   }
 }
 
 /* Mobile Hardware Acceleration & Smooth 60 FPS Scrolling */
 .glass-panel,
 .glass-card,
-.metric-card-emerald {
+.metric-card-emerald,
+.card-animated-accent {
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   backface-visibility: hidden;
@@ -31,16 +158,16 @@
   /* Emerald Check Grid Pattern on Mobile */
   .bg-grid-mesh {
     background-size: 26px 26px !important;
-    opacity: 0.75 !important;
+    opacity: 0.24 !important;
     mask-image: radial-gradient(ellipse 100% 90% at 50% 30%, #000 75%, transparent 100%) !important;
     -webkit-mask-image: radial-gradient(ellipse 100% 90% at 50% 30%, #000 75%, transparent 100%) !important;
   }
 
-  /* Vibrant Emerald Green Ambient Glow on Mobile */
+  /* Keep ambient light subtle on smaller screens. */
   .aurora-orb {
     display: block !important;
     filter: blur(55px) !important;
-    opacity: 0.28 !important;
+    opacity: 0.1 !important;
     animation: none !important; /* static render ensures smooth 60fps scrolling without battery drain */
   }
 
@@ -48,6 +175,7 @@
   .glass-panel,
   .glass-card,
   .metric-card-emerald,
+  .card-animated-accent,
   .card-animated-emerald,
   .card-animated-purple,
   .card-animated-cyan {
@@ -68,6 +196,7 @@
 
   /* Conic spin animations only on desktop */
   .metric-card-emerald::after,
+  .card-animated-accent::after,
   .card-animated-emerald::after,
   .card-animated-purple::after,
   .card-animated-cyan::after {

@@ -17,8 +17,8 @@
 
 .admin-modal-box {
   background: #090e1a;
-  border: 1px solid rgba(0, 242, 254, 0.3);
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(0, 242, 254, 0.15);
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 35px var(--accent-glow);
   border-radius: 18px;
   width: 100%;
   max-width: 680px;

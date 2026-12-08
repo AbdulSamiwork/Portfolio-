@@ -1,11 +1,11 @@
-import { heroDefaults } from './defaults/heroDefaults';
-import { aboutDefaults } from './defaults/aboutDefaults';
-import { skillsDefaults } from './defaults/skillsDefaults';
-import { experiencesDefaults } from './defaults/experiencesDefaults';
-import { projectsDefaults } from './defaults/projectsDefaults';
-import { educationDefaults } from './defaults/educationDefaults';
-import { messagesDefaults } from './defaults/messagesDefaults';
-import { testimonialsDefaults } from './defaults/testimonialsDefaults';
+import { heroDefaults } from './defaults/heroDefaults.js';
+import { aboutDefaults } from './defaults/aboutDefaults.js';
+import { skillsDefaults } from './defaults/skillsDefaults.js';
+import { experiencesDefaults } from './defaults/experiencesDefaults.js';
+import { projectsDefaults } from './defaults/projectsDefaults.js';
+import { educationDefaults } from './defaults/educationDefaults.js';
+import { messagesDefaults } from './defaults/messagesDefaults.js';
+import { testimonialsDefaults } from './defaults/testimonialsDefaults.js';
 
 export const defaultPortfolioData = {
   hero: heroDefaults,

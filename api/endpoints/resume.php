@@ -23,7 +23,8 @@ if ($method === 'GET') {
             ]
         ]);
     } catch (PDOException $e) {
-        Response::error($e->getMessage(), 500);
+        error_log('[resume endpoint] ' . $e->getMessage());
+        Response::error('Unable to save resume settings.', 500);
     }
 }
 
@@ -45,7 +46,8 @@ if ($method === 'PUT' || $method === 'POST') {
             ]
         ]);
     } catch (PDOException $e) {
-        Response::error($e->getMessage(), 500);
+        error_log('[resume endpoint] ' . $e->getMessage());
+        Response::error('Unable to save resume settings.', 500);
     }
 }
 

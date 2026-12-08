@@ -51,7 +51,7 @@ export default function MessagesTab({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                     <strong style={{ fontSize: '1.05rem', color: '#fff' }}>{msg.name}</strong>
                     {!msg.read && (
-                      <span className="badge" style={{ background: 'rgba(0, 242, 254, 0.2)', color: 'var(--cyan-accent)', fontSize: '0.7rem', padding: '0.15rem 0.5rem' }}>NEW</span>
+                      <span className="badge" style={{ background: 'var(--accent-subtle)', color: 'var(--accent-primary)', fontSize: '0.7rem', padding: '0.15rem 0.5rem' }}>NEW</span>
                     )}
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--cyan-accent)', fontWeight: 500 }}>{msg.email}</div>
@@ -139,7 +139,7 @@ export default function MessagesTab({
                   style={{
                     marginTop: '1rem',
                     paddingTop: '1rem',
-                    borderTop: '1px solid rgba(0, 242, 254, 0.2)',
+                    borderTop: '1px solid var(--accent-border)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '0.75rem',
@@ -162,7 +162,7 @@ export default function MessagesTab({
                     style={{
                       width: '100%',
                       background: '#090d16',
-                      border: '1px solid rgba(0, 242, 254, 0.3)',
+                      border: '1px solid var(--accent-border)',
                       borderRadius: '8px',
                       color: '#fff',
                       padding: '0.75rem',

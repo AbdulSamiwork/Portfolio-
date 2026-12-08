@@ -1,46 +1,46 @@
 /* 
    Abdul Sami — Master Luxury Design System & Theme Engine
-   Themes: Dynamic Multi-Mode (Cyan, Violet, Emerald, Amber)
-   Aesthetics: Deep Obsidian Slate, Glassmorphism 2.0, Ambient Aurora, Micro-Interactions
+   Themes: Muted Teal, Blue, Violet, and Warm Sand
+   Aesthetics: Deep Slate, restrained accents, clear surfaces, subtle interaction
    */
 
 :root {
-  /* Dynamic Theme Accents (Default: Emerald Matrix - Softened for Readability) */
-  --accent-primary: #34d399;
-  --accent-secondary: #6ee7b7;
-  --accent-tertiary: #5eead4;
-  --accent-glow: rgba(16, 185, 129, 0.2);
-  --accent-subtle: rgba(16, 185, 129, 0.05);
-  --accent-border: rgba(52, 211, 153, 0.22);
-  --border-glow: rgba(16, 185, 129, 0.22);
-  --gradient-brand: linear-gradient(135deg, #ffffff 20%, #a7f3d0 65%, #34d399 100%);
-  --theme-name: 'Emerald Matrix';
+  /* Default theme: muted teal */
+  --accent-primary: #70b69a;
+  --accent-secondary: #a0cbb7;
+  --accent-tertiary: #7fae9b;
+  --accent-glow: rgba(112, 182, 154, 0.13);
+  --accent-subtle: rgba(112, 182, 154, 0.07);
+  --accent-border: rgba(112, 182, 154, 0.24);
+  --border-glow: rgba(112, 182, 154, 0.18);
+  --gradient-brand: linear-gradient(135deg, #f1f5f4 20%, #a0cbb7 68%, #70b69a 100%);
+  --theme-name: 'Muted Teal';
 
   /* Deep Base Surfaces */
-  --bg-dark: #06080e;
-  --bg-card: rgba(13, 19, 33, 0.72);
-  --bg-card-hover: rgba(22, 30, 52, 0.85);
-  --bg-glass: rgba(255, 255, 255, 0.035);
-  --border-glass: rgba(255, 255, 255, 0.09);
-  --border-glow: rgba(16, 185, 129, 0.22);
+  --bg-dark: #0a1017;
+  --bg-card: rgba(17, 25, 36, 0.92);
+  --bg-card-hover: rgba(23, 33, 46, 0.96);
+  --bg-glass: rgba(255, 255, 255, 0.025);
+  --border-glass: rgba(255, 255, 255, 0.075);
 
   /* Primary Brand Gradients */
-  --cyan-accent: #00f2fe;
-  --blue-accent: #4facfe;
-  --purple-accent: #8b5cf6;
-  --emerald-accent: #10b981;
-  --amber-accent: #f59e0b;
+  /* Legacy aliases stay linked to the active admin-selected theme. */
+  --cyan-accent: var(--accent-primary);
+  --blue-accent: var(--accent-secondary);
+  --purple-accent: #a78fbf;
+  --emerald-accent: var(--accent-primary);
+  --amber-accent: #c6a45f;
 
-  --gradient-primary: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-  --gradient-ai: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-  --gradient-web: linear-gradient(135deg, #10b981 0%, #00f2fe 100%);
+  --gradient-primary: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  --gradient-ai: linear-gradient(135deg, #a78fbf 0%, #c3a0a8 100%);
+  --gradient-web: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
   --gradient-text: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
-  --gradient-glow: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(139, 92, 246, 0.15));
+  --gradient-glow: linear-gradient(135deg, var(--accent-glow), var(--accent-subtle));
 
   /* Text & Surface Colors */
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-dim: #8592a3;
 
   /* Fonts */
   --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -58,55 +58,55 @@
   --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Theme Palette: Cyber Cyan (Electric Aqua) */
+/* Theme Palette: Muted Blue */
 [data-theme="cyan"] {
-  --accent-primary: #00f2fe;
-  --accent-secondary: #4facfe;
-  --accent-tertiary: #38bdf8;
-  --accent-glow: rgba(0, 242, 254, 0.35);
-  --accent-subtle: rgba(0, 242, 254, 0.08);
-  --accent-border: rgba(0, 242, 254, 0.28);
-  --border-glow: rgba(0, 242, 254, 0.32);
-  --gradient-brand: linear-gradient(135deg, #ffffff 20%, #38bdf8 65%, #00f2fe 100%);
-  --theme-name: 'Cyber Cyan';
+  --accent-primary: #78afc0;
+  --accent-secondary: #a6cad3;
+  --accent-tertiary: #82aeba;
+  --accent-glow: rgba(120, 175, 192, 0.14);
+  --accent-subtle: rgba(120, 175, 192, 0.07);
+  --accent-border: rgba(120, 175, 192, 0.25);
+  --border-glow: rgba(120, 175, 192, 0.18);
+  --gradient-brand: linear-gradient(135deg, #f1f5f6 20%, #a6cad3 68%, #78afc0 100%);
+  --theme-name: 'Muted Blue';
 }
 
-/* Theme Palette: Neon Violet (Deep AI / Cyber Indigo) */
+/* Theme Palette: Muted Violet */
 [data-theme="violet"] {
-  --accent-primary: #c084fc;
-  --accent-secondary: #a855f7;
-  --accent-tertiary: #ec4899;
-  --accent-glow: rgba(168, 85, 247, 0.4);
-  --accent-subtle: rgba(168, 85, 247, 0.08);
-  --accent-border: rgba(168, 85, 247, 0.3);
-  --border-glow: rgba(168, 85, 247, 0.35);
-  --gradient-brand: linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #ec4899 100%);
-  --theme-name: 'Neon Violet';
+  --accent-primary: #ae9bc0;
+  --accent-secondary: #c9bbd6;
+  --accent-tertiary: #9d8eac;
+  --accent-glow: rgba(174, 155, 192, 0.14);
+  --accent-subtle: rgba(174, 155, 192, 0.07);
+  --accent-border: rgba(174, 155, 192, 0.25);
+  --border-glow: rgba(174, 155, 192, 0.18);
+  --gradient-brand: linear-gradient(135deg, #f2eef5 20%, #c9bbd6 68%, #ae9bc0 100%);
+  --theme-name: 'Muted Violet';
 }
 
-/* Theme Palette: Emerald Matrix (Terminal Mint) */
+/* Theme Palette: Muted Teal */
 [data-theme="emerald"] {
-  --accent-primary: #34d399;
-  --accent-secondary: #6ee7b7;
-  --accent-tertiary: #5eead4;
-  --accent-glow: rgba(16, 185, 129, 0.2);
-  --accent-subtle: rgba(16, 185, 129, 0.05);
-  --accent-border: rgba(52, 211, 153, 0.22);
-  --border-glow: rgba(16, 185, 129, 0.22);
-  --gradient-brand: linear-gradient(135deg, #ffffff 20%, #a7f3d0 65%, #34d399 100%);
-  --theme-name: 'Emerald Matrix';
+  --accent-primary: #70b69a;
+  --accent-secondary: #a0cbb7;
+  --accent-tertiary: #7fae9b;
+  --accent-glow: rgba(112, 182, 154, 0.13);
+  --accent-subtle: rgba(112, 182, 154, 0.07);
+  --accent-border: rgba(112, 182, 154, 0.24);
+  --border-glow: rgba(112, 182, 154, 0.18);
+  --gradient-brand: linear-gradient(135deg, #f1f5f4 20%, #a0cbb7 68%, #70b69a 100%);
+  --theme-name: 'Muted Teal';
 }
 
-/* Theme Palette: Solar Amber (Executive Gold) */
+/* Theme Palette: Warm Sand */
 [data-theme="amber"] {
-  --accent-primary: #fbbf24;
-  --accent-secondary: #f59e0b;
-  --accent-tertiary: #f43f5e;
-  --accent-glow: rgba(245, 158, 11, 0.4);
-  --accent-subtle: rgba(245, 158, 11, 0.08);
-  --accent-border: rgba(245, 158, 11, 0.3);
-  --border-glow: rgba(245, 158, 11, 0.35);
-  --gradient-brand: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #f43f5e 100%);
-  --theme-name: 'Solar Amber';
+  --accent-primary: #c8a86d;
+  --accent-secondary: #dfc99c;
+  --accent-tertiary: #b69c71;
+  --accent-glow: rgba(200, 168, 109, 0.15);
+  --accent-subtle: rgba(200, 168, 109, 0.08);
+  --accent-border: rgba(200, 168, 109, 0.27);
+  --border-glow: rgba(200, 168, 109, 0.2);
+  --gradient-brand: linear-gradient(135deg, #f5f1e8 20%, #dfc99c 68%, #c8a86d 100%);
+  --theme-name: 'Warm Sand';
 }
 

@@ -17,6 +17,7 @@ export default function AdminModalsContainer({ forms }) {
         onSave={forms.handleSaveSkill}
         onClose={() => forms.setModalType(null)}
         inputStyle={forms.inputStyle}
+        saving={forms.saving}
       />
 
       <ExperienceFormModal
@@ -27,17 +28,23 @@ export default function AdminModalsContainer({ forms }) {
         onSave={forms.handleSaveExp}
         onClose={() => forms.setModalType(null)}
         inputStyle={forms.inputStyle}
+        saving={forms.saving}
       />
 
       <ProjectFormModal
         isOpen={forms.modalType === 'project'}
         editingId={forms.editingId}
         projectForm={forms.projectForm}
+        projectCategories={forms.projectCategories}
         setProjectForm={forms.setProjectForm}
         handleProjectImageFile={forms.handleProjectImageFile}
+        handleProjectVideoFile={forms.handleProjectVideoFile}
         onSave={forms.handleSaveProject}
         onClose={() => forms.setModalType(null)}
         inputStyle={forms.inputStyle}
+        saving={forms.saving}
+        videoUploading={forms.videoUploading}
+        projectError={forms.projectError}
       />
 
       <CertificationFormModal
@@ -48,6 +55,7 @@ export default function AdminModalsContainer({ forms }) {
         onSave={forms.handleSaveEdu}
         onClose={() => forms.setModalType(null)}
         inputStyle={forms.inputStyle}
+        saving={forms.saving}
       />
 
       <TestimonialFormModal
@@ -58,6 +66,7 @@ export default function AdminModalsContainer({ forms }) {
         onSave={forms.handleSaveTestimonial}
         onClose={() => forms.setModalType(null)}
         inputStyle={forms.inputStyle}
+        saving={forms.saving}
       />
 
       <ConfirmModal

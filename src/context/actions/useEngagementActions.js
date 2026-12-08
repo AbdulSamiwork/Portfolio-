@@ -4,23 +4,18 @@ export function useEngagementActions(portfolioData, setPortfolioData, authToken)
   const addProject = async (newProject) => {
     const item = {
       ...newProject,
-      id: `proj-${Date.now()}`,
       showDemo: (newProject.showDemo !== false && newProject.showDemo !== 0 && newProject.showDemo !== '0'),
       isInProgress: Boolean(newProject.isInProgress && newProject.isInProgress !== '0' && newProject.isInProgress !== 0),
       demoUrl: newProject.demoUrl || newProject.demo || '',
       demo: newProject.demoUrl || newProject.demo || '',
     };
-    setPortfolioData((prev) => ({ ...prev, projects: [...prev.projects, item] }));
     const res = await authFetch(`${API_BASE_URL}/endpoints/projects.php`, 'POST', item, authToken);
-    if (res && res.data && res.data.id) {
-      setPortfolioData((prev) => ({
-        ...prev,
-        projects: prev.projects.map((p) => (p.id === item.id ? { ...p, id: res.data.id } : p)),
-      }));
-    }
+    if (res?.status !== 'success' || !res.data?.id) return false;
+    setPortfolioData((prev) => ({ ...prev, projects: [...(prev.projects || []), { ...item, ...res.data }] }));
+    return true;
   };
 
-  const updateProject = (id, updatedProject) => {
+  const updateProject = async (id, updatedProject) => {
     const normalized = {
       ...updatedProject,
       showDemo: (updatedProject.showDemo !== false && updatedProject.showDemo !== 0 && updatedProject.showDemo !== '0'),
@@ -28,21 +23,25 @@ export function useEngagementActions(portfolioData, setPortfolioData, authToken)
       demoUrl: updatedProject.demoUrl || updatedProject.demo || '',
       demo: updatedProject.demoUrl || updatedProject.demo || '',
     };
+    const res = await authFetch(`${API_BASE_URL}/endpoints/projects.php?id=${encodeURIComponent(id)}`, 'PUT', normalized, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
       projects: (prev.projects || []).map((p) =>
         String(p.id) === String(id) ? { ...p, ...normalized, id: p.id } : p
       ),
     }));
-    authFetch(`${API_BASE_URL}/endpoints/projects.php?id=${id}`, 'PUT', normalized, authToken);
+    return true;
   };
 
-  const deleteProject = (id) => {
+  const deleteProject = async (id) => {
+    const res = await authFetch(`${API_BASE_URL}/endpoints/projects.php?id=${encodeURIComponent(id)}`, 'DELETE', undefined, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
       projects: (prev.projects || []).filter((p) => String(p.id) !== String(id)),
     }));
-    authFetch(`${API_BASE_URL}/endpoints/projects.php?id=${id}`, 'DELETE', undefined, authToken);
+    return true;
   };
 
   const addTestimonial = async (testimonial) => {
@@ -51,13 +50,8 @@ export function useEngagementActions(portfolioData, setPortfolioData, authToken)
       ...testimonial,
       content: text,
       quote: text,
-      id: 'testi-' + Date.now(),
-      verified: true,
+      verified: Boolean(testimonial.verified),
     };
-    setPortfolioData((prev) => ({
-      ...prev,
-      testimonials: [newTestimonial, ...(prev.testimonials || [])],
-    }));
     const res = await authFetch(`${API_BASE_URL}/endpoints/testimonials.php`, 'POST', {
       name: testimonial.name || '',
       role: testimonial.role || '',
@@ -66,86 +60,81 @@ export function useEngagementActions(portfolioData, setPortfolioData, authToken)
       rating: testimonial.rating ?? 5,
       content: text,
       date: testimonial.date || new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-      verified: true,
+      verified: Boolean(testimonial.verified),
     }, authToken);
-    if (res?.data?.id) {
-      setPortfolioData((prev) => ({
-        ...prev,
-        testimonials: (prev.testimonials || []).map((t) =>
-          t.id === newTestimonial.id ? { ...t, id: res.data.id } : t
-        ),
-      }));
-    }
+    if (res?.status !== 'success' || !res.data?.id) return false;
+    setPortfolioData((prev) => ({ ...prev, testimonials: [ { ...newTestimonial, ...res.data }, ...(prev.testimonials || []) ] }));
+    return true;
   };
 
   const updateTestimonial = async (id, updated) => {
     const text = updated.content !== undefined ? updated.content : (updated.quote || '');
+    const res = await authFetch(`${API_BASE_URL}/endpoints/testimonials.php?id=${encodeURIComponent(id)}`, 'PUT', { ...updated, content: text, id }, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
       testimonials: (prev.testimonials || []).map((t) =>
         t.id === id ? { ...t, ...updated, content: text, quote: text } : t
       ),
     }));
-    authFetch(`${API_BASE_URL}/endpoints/testimonials.php?id=${id}`, 'PUT', {
-      ...updated,
-      content: text,
-      id: id,
-    }, authToken);
+    return true;
   };
 
   const deleteTestimonial = async (id) => {
+    const res = await authFetch(`${API_BASE_URL}/endpoints/testimonials.php?id=${encodeURIComponent(id)}`, 'DELETE', { id }, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
       testimonials: (prev.testimonials || []).filter((t) => t.id !== id),
     }));
-    authFetch(`${API_BASE_URL}/endpoints/testimonials.php?id=${id}`, 'DELETE', { id }, authToken);
-  };
-
-  const sendMessage = (msgData) => {
-    const newMsg = {
-      ...msgData,
-      id: `msg-${Date.now()}`,
-      date: new Date().toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }),
-      read: false,
-      starred: false,
-    };
-    setPortfolioData((prev) => ({
-      ...prev,
-      messages: [newMsg, ...(prev.messages || [])],
-    }));
-    authFetch(`${API_BASE_URL}/endpoints/messages.php`, 'POST', newMsg, authToken);
     return true;
   };
 
-  const deleteMessage = (id) => {
+  const sendMessage = async (msgData) => {
+    const res = await authFetch(`${API_BASE_URL}/endpoints/messages.php`, 'POST', msgData, null);
+    return res?.status === 'success'
+      ? { ok: true, message: res.message }
+      : { ok: false, message: res?.message || 'Unable to send your message. Please try again.' };
+  };
+
+  const deleteMessage = async (id) => {
+    const res = await authFetch(`${API_BASE_URL}/endpoints/messages.php?id=${encodeURIComponent(id)}`, 'DELETE', undefined, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
       messages: (prev.messages || []).filter((m) => m.id !== id),
     }));
+    return true;
   };
 
-  const toggleStarMessage = (id) => {
+  const toggleStarMessage = async (id) => {
+    const current = (portfolioData.messages || []).find((message) => String(message.id) === String(id));
+    if (!current) return false;
+    const starred = !current.starred;
+    const res = await authFetch(`${API_BASE_URL}/endpoints/messages.php?id=${encodeURIComponent(id)}`, 'PUT', { starred }, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
-      messages: (prev.messages || []).map((m) => (m.id === id ? { ...m, starred: !m.starred } : m)),
+      messages: (prev.messages || []).map((m) => (m.id === id ? { ...m, starred } : m)),
     }));
+    return true;
   };
 
-  const markMessageRead = (id) => {
+  const markMessageRead = async (id) => {
+    const res = await authFetch(`${API_BASE_URL}/endpoints/messages.php?id=${encodeURIComponent(id)}`, 'PUT', { read: true }, authToken);
+    if (res?.status !== 'success') return false;
     setPortfolioData((prev) => ({
       ...prev,
       messages: (prev.messages || []).map((m) => (m.id === id ? { ...m, read: true } : m)),
     }));
+    return true;
   };
 
   const updateResumeUrl = async (url) => {
-    setPortfolioData((prev) => ({
-      ...prev,
-      resumeUrl: url,
-      hero: { ...(prev.hero || {}), resumeUrl: url },
-    }));
     const res = await authFetch(`${API_BASE_URL}/endpoints/resume.php`, 'PUT', { resumeUrl: url }, authToken);
-    return res && res.status === 'success';
+    if (res?.status !== 'success') return false;
+    setPortfolioData((prev) => ({ ...prev, resumeUrl: url, hero: { ...(prev.hero || {}), resumeUrl: url } }));
+    return true;
   };
 
   const exportPortfolioJSON = () => {

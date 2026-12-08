@@ -8,7 +8,8 @@ export default function ExperienceFormModal({
   setExpForm,
   onSave,
   onClose,
-  inputStyle
+  inputStyle,
+  saving = false
 }) {
   if (!isOpen) return null;
 
@@ -112,7 +113,7 @@ export default function ExperienceFormModal({
 
           <div className="admin-modal-footer">
             <button type="button" onClick={onClose} className="btn btn-secondary btn-sm">Cancel</button>
-            <button type="submit" className="btn btn-primary btn-sm"><Save size={14} /> Save Experience</button>
+            <button type="submit" disabled={saving} className="btn btn-primary btn-sm"><Save size={14} /> {saving ? 'Saving…' : 'Save Experience'}</button>
           </div>
         </form>
       </div>

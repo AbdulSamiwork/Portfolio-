@@ -5,10 +5,12 @@ import SectionHeader from '../../components/common/SectionHeader';
 import ProjectCard from './ProjectCard';
 import ProjectDetailModal from './ProjectDetailModal';
 import SectionSkeleton from '../../components/common/SectionSkeleton';
+import { getProjectCategories } from './projectCategories.js';
 
 export default function Projects() {
   const { portfolioData, isLoading } = usePortfolio();
   const projects = portfolioData?.projects || [];
+  const projectCategories = getProjectCategories(projects);
 
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
@@ -125,7 +127,7 @@ export default function Projects() {
           badgeText="Shipped Systems &amp; Codebases"
           title="Featured"
           titleHighlight="Engineering Work"
-          description="High-performance web applications and algorithmic deep learning architectures built for scale and mathematical accuracy."
+          description="Selected web, AI, cloud, and independent projects. Open a project to explore its technical approach, tools, and available demo."
         />
 
         {/* Filter Navigation Tabs */}
@@ -133,11 +135,16 @@ export default function Projects() {
           <div className="inline-flex glass-panel rounded-2xl p-1 sm:p-1.5 gap-1 sm:gap-1.5 shadow-2xl mx-auto flex-nowrap flex-shrink-0">
             {[
               { id: 'all', label: 'All Deployments', mobileLabel: 'All Work' },
-              { id: 'web', label: 'Web Platforms', mobileLabel: 'Web Apps' },
-              { id: 'ai', label: 'AI & Machine Learning', mobileLabel: 'AI & ML' },
+              ...projectCategories.map((category) => ({
+                id: category.id,
+                label: category.id === 'web' ? 'Web Platforms' : category.id === 'ai' ? 'AI & Machine Learning' : category.label,
+                mobileLabel: category.id === 'web' ? 'Web Apps' : category.id === 'ai' ? 'AI & ML' : category.label,
+              })),
             ].map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                aria-pressed={activeFilter === tab.id}
                 onClick={() => {
                   setActiveFilter(tab.id);
                   setActiveSnapIndex(0);

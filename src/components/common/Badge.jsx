@@ -6,7 +6,7 @@ import React from 'react';
  * @param {Object} props
  * @param {React.ReactNode} [props.icon] - Optional leading icon
  * @param {boolean} [props.hasBeacon=false] - Whether to show an animated radar ping dot
- * @param {'emerald' | 'cyan' | 'purple' | 'amber' | 'subtle'} [props.variant='emerald'] - Color theme
+ * @param {'accent' | 'emerald' | 'cyan' | 'purple' | 'amber' | 'subtle'} [props.variant='emerald'] - Color theme
  * @param {'sm' | 'md'} [props.size='md'] - Padding & font size
  * @param {string} [props.className] - Additional classes
  * @param {React.ReactNode} props.children - Pill text or content
@@ -20,6 +20,7 @@ export default function Badge({
   children,
 }) {
   const variantStyles = {
+    accent: '',
     emerald: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400',
     cyan: 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400',
     purple: 'bg-purple-500/10 border-purple-500/25 text-purple-400',
@@ -28,6 +29,7 @@ export default function Badge({
   };
 
   const beaconColors = {
+    accent: 'bg-[var(--accent-primary)]',
     emerald: 'bg-emerald-400',
     cyan: 'bg-cyan-400',
     purple: 'bg-purple-400',
@@ -45,6 +47,11 @@ export default function Badge({
       className={`inline-flex items-center gap-2 rounded-full border font-medium font-code tracking-wide ${
         variantStyles[variant] || variantStyles.emerald
       } ${sizeStyles[size] || sizeStyles.md} ${className}`}
+      style={variant === 'accent' ? {
+        backgroundColor: 'var(--accent-subtle)',
+        borderColor: 'var(--accent-border)',
+        color: 'var(--accent-primary)',
+      } : undefined}
     >
       {hasBeacon && (
         <span

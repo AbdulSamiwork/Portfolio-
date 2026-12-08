@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { defaultPortfolioData } from '../data/defaultPortfolioData';
-import { API_BASE_URL, STORAGE_KEY, AUTH_KEY, THEME_KEY, fetchPublicPortfolio } from '../services/apiClient';
+import { API_BASE_URL, STORAGE_KEY, AUTH_KEY, THEME_KEY, fetchPublicPortfolio, authFetch } from '../services/apiClient';
 import { mergePortfolioData } from '../services/portfolioDataMerge';
 import { uploadFile } from '../services/uploadService';
 import { usePortfolioActions } from './usePortfolioActions';
@@ -61,6 +61,24 @@ export function PortfolioProvider({ children }) {
     initPortfolio();
   }, []);
 
+  useEffect(() => {
+    if (!authToken) return;
+    let cancelled = false;
+    authFetch(`${API_BASE_URL}/endpoints/messages.php`, 'GET', undefined, authToken).then((res) => {
+      if (cancelled) return;
+      if (res?.status === 'success' && Array.isArray(res.data)) {
+        setPortfolioData((prev) => ({ ...prev, messages: res.data }));
+      } else if (res?.status === 'error' && /session|token|unauthorized/i.test(res.message || '')) {
+        setAuthToken(null);
+        setAdminUser(null);
+        localStorage.removeItem(AUTH_KEY);
+      } else {
+        setPortfolioData((prev) => ({ ...prev, messages: [] }));
+      }
+    });
+    return () => { cancelled = true; };
+  }, [authToken]);
+
   // Sync to localStorage
   useEffect(() => {
     try {
@@ -91,23 +109,13 @@ export function PortfolioProvider({ children }) {
         return false;
       }
     } catch (e) {
-      // Local demo fallback if PHP local server is not active
-      const fallbackPass = import.meta.env.VITE_ADMIN_FALLBACK_PASSWORD || '';
-      const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || '';
-      const demoToken = import.meta.env.VITE_DEMO_SESSION_TOKEN || 'demo_admin_session_token_12345';
-      if ((username.toLowerCase() === 'sami' || username === 'admin' || username === adminEmail) && password === fallbackPass) {
-        setAuthToken(demoToken);
-        setAdminUser({ username: 'Sami', role: 'admin' });
-        localStorage.setItem(AUTH_KEY, demoToken);
-        return true;
-      } else {
-        setAuthError('Invalid credentials. Please enter valid admin password.');
-        return false;
-      }
+      setAuthError('Unable to reach the authentication service. Please try again.');
+      return false;
     }
   };
 
-  const adminLogout = () => {
+  const adminLogout = async () => {
+    if (authToken) await authFetch(`${API_BASE_URL}/auth/logout.php`, 'POST', undefined, authToken);
     setAuthToken(null);
     setAdminUser(null);
     localStorage.removeItem(AUTH_KEY);

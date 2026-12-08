@@ -33,15 +33,15 @@ export default function Hero() {
           {/* Left Column - Hero Pitch & Bio */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
             {/* Live Indicator Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-6 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-              <span className="radar-beacon w-2 h-2 rounded-full bg-emerald-400" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--accent-subtle)] border border-[var(--accent-border)] text-[var(--accent-primary)] text-xs font-semibold mb-6 shadow-[0_0_15px_var(--accent-glow)]">
+              <span className="radar-beacon w-2 h-2 rounded-full bg-[var(--accent-primary)]" />
               <span>Full-Stack Web Engineering + Custom Neural Networks</span>
             </div>
 
             {/* Profile Avatar + Main Title */}
             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-4">
               <div className="relative group">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-emerald-400/40 shadow-[0_0_25px_var(--accent-glow)] transition-transform duration-500 group-hover:scale-105 group-hover:rotate-1">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[var(--accent-border)] shadow-[0_0_25px_var(--accent-glow)] transition-transform duration-500 group-hover:scale-105 group-hover:rotate-1">
                   <img
                     src={hero.profileImage || '/images/abdul_sami_profile.webp'}
                     alt={hero.name}
@@ -57,7 +57,7 @@ export default function Hero() {
                   />
                 </div>
                 <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#06080e] flex items-center justify-center border border-white/20">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)] animate-pulse" />
                 </div>
               </div>
 
@@ -65,8 +65,11 @@ export default function Hero() {
                 <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-heading tracking-tight text-white mb-1">
                   {hero.name || 'Abdul Sami'}
                 </h1>
+                <p className="text-base sm:text-lg lg:text-xl font-semibold font-heading text-slate-200 leading-snug">
+                  {hero.headline || 'Building Scalable Web Apps & Intelligent AI Systems'}
+                </p>
                 <div className="h-7 sm:h-8 flex items-center justify-center lg:justify-start">
-                  <span className="text-sm sm:text-base lg:text-lg font-code font-bold text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)]">
+                  <span className="text-xs sm:text-sm font-code font-semibold text-[var(--accent-primary)]">
                     {currentText}
                   </span>
                   <span className="typewriter-cursor">|</span>

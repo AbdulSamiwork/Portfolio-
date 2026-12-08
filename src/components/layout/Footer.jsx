@@ -58,7 +58,7 @@ export default function Footer() {
 
             {/* Live Availability Status Pill */}
             <div className="w-fit">
-              <Badge variant="emerald" size="sm" hasBeacon>
+              <Badge variant="accent" size="sm" hasBeacon>
                 Available for Remote Roles &amp; Contracts
               </Badge>
             </div>

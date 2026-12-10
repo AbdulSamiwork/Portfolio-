@@ -75,6 +75,8 @@ export default function ProjectFormModal({
                 </label>
               </div>
               <small style={{ color: '#94a3b8' }}>MP4 or WebM, up to 50 MB. Uploaded videos are stored on Cloudinary and shown in project details.</small>
+              <input aria-label="Video captions WebVTT URL" type="url" value={projectForm.videoCaptionsUrl || ''} onChange={(e) => setProjectForm({ ...projectForm, videoCaptionsUrl: e.target.value })} style={{ ...inputStyle, marginTop: '0.5rem' }} placeholder="Optional captions URL (.vtt, HTTPS)" />
+              <small style={{ color: '#94a3b8' }}>Optional WebVTT captions file makes the video accessible without audio.</small>
               {projectForm.videoUrl && (
                 <button type="button" className="btn btn-secondary btn-sm" style={{ marginTop: '0.5rem' }} onClick={() => setProjectForm({ ...projectForm, videoUrl: '' })}>
                   Remove video
@@ -99,6 +101,33 @@ export default function ProjectFormModal({
                 </label>
               </div>
             </div>
+
+            <details className="admin-input-group" open>
+              <summary style={{ cursor: 'pointer', color: '#e2e8f0', fontWeight: 700 }}>Project media &amp; story (optional)</summary>
+              <div style={{ display: 'grid', gap: '0.75rem', marginTop: '0.75rem' }}>
+                <div>
+                  <label htmlFor="project-gallery-images">Additional screenshots (one HTTPS URL per line; optional caption after |)</label>
+                  <textarea id="project-gallery-images" rows={3} value={projectForm.galleryImages || ''} onChange={(e) => setProjectForm({ ...projectForm, galleryImages: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} placeholder="https://res.cloudinary.com/.../dashboard.webp|Dashboard" />
+                  <small style={{ color: '#94a3b8' }}>Add up to 12 image URLs. These appear beside the cover image in the project gallery.</small>
+                </div>
+                <div>
+                  <label htmlFor="project-architecture">Architecture flow (one layer per line)</label>
+                  <textarea id="project-architecture" rows={3} value={projectForm.architecture || ''} onChange={(e) => setProjectForm({ ...projectForm, architecture: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} placeholder="React frontend\nREST API\nPHP services\nMySQL database" />
+                </div>
+                <div className="admin-input-group">
+                  <label htmlFor="project-role">My contribution</label>
+                  <textarea id="project-role" rows={2} value={projectForm.role || ''} onChange={(e) => setProjectForm({ ...projectForm, role: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} placeholder="What you designed or built" />
+                </div>
+                <div className="admin-input-group">
+                  <label htmlFor="project-challenge">Challenge</label>
+                  <textarea id="project-challenge" rows={2} value={projectForm.challenge || ''} onChange={(e) => setProjectForm({ ...projectForm, challenge: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} placeholder="The main problem solved" />
+                </div>
+                <div className="admin-input-group">
+                  <label htmlFor="project-outcome">Outcome</label>
+                  <textarea id="project-outcome" rows={2} value={projectForm.outcome || ''} onChange={(e) => setProjectForm({ ...projectForm, outcome: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Measurable result or final impact" />
+                </div>
+              </div>
+            </details>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div className="admin-input-group">

@@ -23,7 +23,7 @@ export default function ProjectsTab({
             setEditingId(null);
             setProjectForm({
               title: '', subtitle: '', category: 'web', categoryLabel: 'Full-Stack Web', customCategory: '', categoryBadge: 'Full-Stack Web App',
-              image: '/images/project_gristmill.webp', videoUrl: '', tech: '', summary: '', highlights: '', github: '', demoType: DEMO_TYPES.NONE, demoUrl: '',
+              image: '/images/project_gristmill.webp', videoUrl: '', videoCaptionsUrl: '', galleryImages: '', architecture: '', role: '', challenge: '', outcome: '', tech: '', summary: '', highlights: '', github: '', demoType: DEMO_TYPES.NONE, demoUrl: '',
               demoButtonLabel: '', demoPlatform: 'Windows', demoPlatformOther: '', demoFileFormat: '.exe', demoFileFormatOther: '',
               demoVersion: '', demoFileSize: '', demoSource: '', demoDependencies: '',
               installationGuide: { title: '', introduction: '', steps: '', screenshots: '', requirements: '', notes: '' }
@@ -94,6 +94,9 @@ export default function ProjectsTab({
                             demoFileFormatOther: ['.exe', '.msi', '.zip', '.apk', '.dmg', '.AppImage', 'Other'].includes(proj.demoFileFormat) ? '' : (proj.demoFileFormat || ''),
                             tech: Array.isArray(proj.tech) ? proj.tech.join(', ') : proj.tech,
                             highlights: Array.isArray(proj.highlights) ? proj.highlights.join('\n') : proj.highlights,
+                            galleryImages: Array.isArray(proj.galleryImages) ? proj.galleryImages.map((item) => `${item.url || ''}${item.caption ? `|${item.caption}` : ''}`).join('\n') : '',
+                            architecture: Array.isArray(proj.architecture) ? proj.architecture.join('\n') : '',
+                            role: proj.role || '', challenge: proj.challenge || '', outcome: proj.outcome || '',
                             demoUrl: proj.demoUrl || proj.demo || '',
                             installationGuide: {
                               ...(proj.installationGuide || {}),

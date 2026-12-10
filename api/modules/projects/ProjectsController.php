@@ -61,8 +61,24 @@ class ProjectsController {
         ];
 
         if ($demoType !== 'downloadable') $guide = [];
+        $gallery = $data['galleryImages'] ?? [];
+        if (!is_array($gallery) || count($gallery) > 12) Response::error('Project gallery must contain at most 12 images.', 400);
+        $galleryImages = [];
+        foreach ($gallery as $item) {
+            if (!is_array($item)) Response::error('Invalid project gallery image.', 400);
+            $url = self::safeUrl($item['url'] ?? '');
+            if ($url === '') Response::error('Gallery image URLs must use HTTPS.', 400);
+            $galleryImages[] = ['url' => $url, 'caption' => self::text($item['caption'] ?? '', 200, 'Image caption')];
+        }
+        $architecture = self::guideLines($data['architecture'] ?? [], 'Architecture layer');
         return [
             'videoUrl' => self::cloudinaryVideoUrl($data['videoUrl'] ?? ''),
+            'videoCaptionsUrl' => self::safeUrl($data['videoCaptionsUrl'] ?? ''),
+            'galleryImages' => $galleryImages,
+            'architecture' => $architecture,
+            'role' => self::text($data['role'] ?? '', 5000, 'Contribution'),
+            'challenge' => self::text($data['challenge'] ?? '', 5000, 'Challenge'),
+            'outcome' => self::text($data['outcome'] ?? '', 5000, 'Outcome'),
             'demoType' => $demoType,
             'demoUrl' => $demoUrl,
             'showDemo' => $demoType === 'live' ? 1 : 0,
@@ -111,7 +127,7 @@ class ProjectsController {
             if ($db) {
                 $project = self::projectValues($data);
                 $github = self::safeUrl($data['github'] ?? '');
-                $stmt = $db->prepare("INSERT INTO portfolio_projects (title, subtitle, category, category_badge, image, video_url, tech_json, summary, highlights_json, github_url, demo_url, show_demo, is_in_progress, demo_type, demo_button_label, demo_platform, demo_file_format, demo_version, demo_file_size, demo_source, demo_dependencies, installation_guide_title, installation_guide_content) VALUES (:title, :subtitle, :category, :badge, :image, :video_url, :tech, :summary, :highlights, :github, :demo_url, :show_demo, :is_in_progress, :demo_type, :demo_button_label, :demo_platform, :demo_file_format, :demo_version, :demo_file_size, :demo_source, :demo_dependencies, :guide_title, :guide_content)");
+                $stmt = $db->prepare("INSERT INTO portfolio_projects (title, subtitle, category, category_badge, image, video_url, video_captions_url, gallery_images_json, architecture_json, role_description, challenge, outcome, tech_json, summary, highlights_json, github_url, demo_url, show_demo, is_in_progress, demo_type, demo_button_label, demo_platform, demo_file_format, demo_version, demo_file_size, demo_source, demo_dependencies, installation_guide_title, installation_guide_content) VALUES (:title, :subtitle, :category, :badge, :image, :video_url, :video_captions_url, :gallery_images, :architecture, :role, :challenge, :outcome, :tech, :summary, :highlights, :github, :demo_url, :show_demo, :is_in_progress, :demo_type, :demo_button_label, :demo_platform, :demo_file_format, :demo_version, :demo_file_size, :demo_source, :demo_dependencies, :guide_title, :guide_content)");
                 $stmt->execute([
                     ':title' => $data['title'] ?? '',
                     ':subtitle' => $data['subtitle'] ?? '',
@@ -119,6 +135,9 @@ class ProjectsController {
                     ':badge' => $data['categoryBadge'] ?? 'Full-Stack Web',
                     ':image' => $data['image'] ?? '/images/project_gristmill.webp',
                     ':video_url' => $project['videoUrl'],
+                    ':video_captions_url' => $project['videoCaptionsUrl'] ?: null,
+                    ':gallery_images' => json_encode($project['galleryImages'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ':architecture' => json_encode($project['architecture'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    ':role' => $project['role'], ':challenge' => $project['challenge'], ':outcome' => $project['outcome'],
                     ':tech' => json_encode($data['tech'] ?? []),
                     ':summary' => $data['summary'] ?? '',
                     ':highlights' => json_encode($data['highlights'] ?? []),
@@ -143,7 +162,8 @@ class ProjectsController {
                 $github = self::safeUrl($data['github'] ?? '');
                 $stmt = $db->prepare("UPDATE portfolio_projects SET 
                     title = :title, subtitle = :subtitle, category = :category, 
-                    category_badge = :badge, image = :image, video_url = :video_url, tech_json = :tech, 
+                    category_badge = :badge, image = :image, video_url = :video_url, video_captions_url = :video_captions_url, gallery_images_json = :gallery_images,
+                    architecture_json = :architecture, role_description = :role, challenge = :challenge, outcome = :outcome, tech_json = :tech, 
                     summary = :summary, highlights_json = :highlights, github_url = :github,
                     demo_url = :demo_url, show_demo = :show_demo, is_in_progress = :is_in_progress,
                     demo_type = :demo_type, demo_button_label = :demo_button_label, demo_platform = :demo_platform,
@@ -159,6 +179,9 @@ class ProjectsController {
                     ':badge' => $data['categoryBadge'] ?? 'Full-Stack Web',
                     ':image' => $data['image'] ?? '',
                     ':video_url' => $project['videoUrl'],
+                    ':video_captions_url' => $project['videoCaptionsUrl'] ?: null,
+                    ':gallery_images' => json_encode($project['galleryImages'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ':architecture' => json_encode($project['architecture'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    ':role' => $project['role'], ':challenge' => $project['challenge'], ':outcome' => $project['outcome'],
                     ':tech' => json_encode($data['tech'] ?? []),
                     ':summary' => $data['summary'] ?? '',
                     ':highlights' => json_encode($data['highlights'] ?? []),

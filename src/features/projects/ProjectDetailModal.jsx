@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Github, CheckCircle2, Share2, Copy, Check } from 'lucide-react';
 import ProjectDemoActions from './ProjectDemoActions.jsx';
@@ -7,9 +7,12 @@ import { getProjectCategoryLabel } from './projectCategories.js';
 export default function ProjectDetailModal({ project, onClose }) {
   const [copied, setCopied] = useState(false);
   const [videoPlaybackError, setVideoPlaybackError] = useState(false);
+  const [activeMedia, setActiveMedia] = useState(0);
+  const videoRef = useRef(null);
 
   useEffect(() => {
     setVideoPlaybackError(false);
+    setActiveMedia(0);
   }, [project?.id, project?.videoUrl]);
 
   // Synchronize Modal Keyboard and Scroll Lock
@@ -111,6 +114,14 @@ export default function ProjectDetailModal({ project, onClose }) {
       return false;
     }
   })();
+  const galleryImages = Array.isArray(project.galleryImages) ? project.galleryImages.filter((item) => item && typeof item.url === 'string' && item.url.startsWith('https://')) : [];
+  const mediaItems = [
+    ...(project.image ? [{ type: 'image', url: project.image, caption: 'Cover image' }] : []),
+    ...galleryImages.map((item) => ({ type: 'image', url: item.url, caption: item.caption || 'Project screenshot' })),
+    ...(hasCloudinaryVideo ? [{ type: 'video', url: project.videoUrl, caption: 'Project video' }] : []),
+  ];
+  const currentMedia = mediaItems[Math.min(activeMedia, Math.max(0, mediaItems.length - 1))];
+  const architecture = Array.isArray(project.architecture) ? project.architecture.filter(Boolean) : [];
 
   const shareOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://abdulsami.tech';
   const shareUrl = `${shareOrigin}/share.php?project=${encodeURIComponent(project.id)}`;
@@ -218,38 +229,68 @@ export default function ProjectDetailModal({ project, onClose }) {
             {project.summary}
           </p>
 
-          {hasCloudinaryVideo && (
-            <div className="mb-6">
-              <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-[var(--accent-border)] bg-[#06080e] shadow-lg shadow-[var(--accent-subtle)]">
-                <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-white/10 text-xs font-semibold text-slate-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]" />
-                  Project video
+          {mediaItems.length > 0 && (
+            <section className="mb-6" aria-label="Project media gallery">
+              <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-[var(--accent-border)] bg-[#06080e] shadow-lg">
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-white/10">
+                  <span className="text-xs font-semibold text-slate-300">Project preview</span>
+                  {currentMedia?.type === 'video' && !videoPlaybackError && (
+                    <label className="text-[11px] text-slate-400 flex items-center gap-1.5">Speed
+                      <select aria-label="Video playback speed" defaultValue="1" onChange={(e) => { if (videoRef.current) videoRef.current.playbackRate = Number(e.target.value); }} className="rounded-md border border-white/15 bg-slate-900 px-1.5 py-1 text-slate-200">
+                        <option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+                      </select>
+                    </label>
+                  )}
                 </div>
-                {videoPlaybackError ? (
+                {currentMedia?.type === 'video' ? videoPlaybackError ? (
                   <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
                     <p className="m-0 text-sm text-slate-300">This video could not be played in the embedded player.</p>
-                    <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-2 text-sm font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-primary)] hover:text-slate-950">
+                    <a href={currentMedia.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-2 text-sm font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-primary)] hover:text-slate-950">
                       Open video directly
                     </a>
                   </div>
                 ) : (
                   <video
+                    ref={videoRef}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     poster={project.image || undefined}
-                    src={project.videoUrl}
+                    src={currentMedia.url}
                     aria-label={`${project.title} project video`}
                     onError={() => setVideoPlaybackError(true)}
                     className="block w-full aspect-video bg-black object-contain"
-                    style={{ maxHeight: 'min(42vh, 300px)', accentColor: 'var(--accent-primary)' }}
+                    style={{ maxHeight: 'min(48vh, 420px)', accentColor: 'var(--accent-primary)' }}
                   >
+                    {project.videoCaptionsUrl && <track kind="captions" src={project.videoCaptionsUrl} srcLang="en" label="English captions" default />}
                     Your browser does not support embedded video.
                   </video>
-                )}
+                ) : <img src={currentMedia?.url} alt={currentMedia?.caption || project.title} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.alt = 'Project image could not be loaded'; e.currentTarget.classList.add('hidden'); }} className="block w-full max-h-[min(48vh,420px)] aspect-video bg-black object-contain" />}
+                <div className="px-3 py-2 text-xs text-slate-400">{currentMedia?.caption}</div>
               </div>
-            </div>
+              {mediaItems.length > 1 && <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Choose project media">
+                {mediaItems.map((item, index) => <button key={`${item.type}-${item.url}`} type="button" role="tab" aria-selected={index === activeMedia} aria-label={`Show ${item.caption}`} onClick={() => { setActiveMedia(index); setVideoPlaybackError(false); }} className={`relative h-14 w-20 sm:h-16 sm:w-24 shrink-0 overflow-hidden rounded-lg border ${index === activeMedia ? 'border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]' : 'border-white/15 opacity-75 hover:opacity-100'}`}>
+                  {item.type === 'image' ? <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center bg-slate-900 text-xs text-slate-200">▶ Video</span>}
+                </button>)}
+              </div>}
+            </section>
           )}
+
+          {(project.role || project.challenge || project.outcome) && <section className="mb-5 grid gap-2 sm:grid-cols-3">
+            {project.role && <article className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><h4 className="mb-1 text-xs font-bold text-[var(--accent-primary)]">My contribution</h4><p className="m-0 text-xs leading-relaxed text-slate-300">{project.role}</p></article>}
+            {project.challenge && <article className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><h4 className="mb-1 text-xs font-bold text-[var(--accent-primary)]">Challenge</h4><p className="m-0 text-xs leading-relaxed text-slate-300">{project.challenge}</p></article>}
+            {project.outcome && <article className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><h4 className="mb-1 text-xs font-bold text-[var(--accent-primary)]">Outcome</h4><p className="m-0 text-xs leading-relaxed text-slate-300">{project.outcome}</p></article>}
+          </section>}
+
+          {architecture.length > 0 && <section className="mb-5 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-4">
+            <h4 className="mb-3 text-xs sm:text-sm font-bold text-white font-heading">System architecture</h4>
+            <ol className="m-0 flex list-none flex-col items-stretch gap-2 p-0 sm:flex-row sm:items-center">
+              {architecture.map((layer, index) => <React.Fragment key={`${layer}-${index}`}>
+                <li className="flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-3 py-2 text-center text-xs font-semibold text-slate-100">{layer}</li>
+                {index < architecture.length - 1 && <span aria-hidden="true" className="self-center rotate-90 text-[var(--accent-primary)] sm:rotate-0">→</span>}
+              </React.Fragment>)}
+            </ol>
+          </section>}
 
           {/* Key Deliverables & Architecture */}
           {highlightsList.length > 0 && (

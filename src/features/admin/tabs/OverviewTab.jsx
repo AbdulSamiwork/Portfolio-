@@ -75,7 +75,7 @@ export default function OverviewTab({
             onClick={() => {
               setModalType('project');
               setEditingId(null);
-              setProjectForm({ title: '', subtitle: '', category: 'web', categoryLabel: 'Full-Stack Web', customCategory: '', categoryBadge: 'Full-Stack Web App', image: '/images/project_gristmill.webp', videoUrl: '', tech: '', summary: '', highlights: '', github: '', demoType: 'none', demoUrl: '', demoButtonLabel: '', demoPlatform: 'Windows', demoFileFormat: '.exe', installationGuide: { title: '', introduction: '', steps: '', screenshots: '', requirements: '', notes: '' } });
+              setProjectForm({ title: '', subtitle: '', category: 'web', categoryLabel: 'Full-Stack Web', customCategory: '', categoryBadge: 'Full-Stack Web App', image: '/images/project_gristmill.webp', videoUrl: '', videoCaptionsUrl: '', galleryImages: '', architecture: '', role: '', challenge: '', outcome: '', tech: '', summary: '', highlights: '', github: '', demoType: 'none', demoUrl: '', demoButtonLabel: '', demoPlatform: 'Windows', demoFileFormat: '.exe', installationGuide: { title: '', introduction: '', steps: '', screenshots: '', requirements: '', notes: '' } });
             }}
             className="btn btn-primary btn-sm"
           >

@@ -78,11 +78,13 @@ class PortfolioController {
             }, $expRows);
 
             // Fetch Projects
-            $projStmt = $db->query("SELECT id, title, subtitle, category, category_badge as categoryBadge, image, video_url as videoUrl, tech_json, summary, highlights_json, github_url as github, demo_url as demoUrl, demo_url as demo, show_demo as showDemo, is_in_progress as isInProgress, demo_type as demoType, demo_button_label as demoButtonLabel, demo_platform as demoPlatform, demo_file_format as demoFileFormat, demo_version as demoVersion, demo_file_size as demoFileSize, demo_source as demoSource, demo_dependencies as demoDependencies, installation_guide_title as installationGuideTitle, installation_guide_content as installationGuideContent FROM portfolio_projects");
+            $projStmt = $db->query("SELECT id, title, subtitle, category, category_badge as categoryBadge, image, video_url as videoUrl, video_captions_url as videoCaptionsUrl, gallery_images_json, architecture_json, role_description as role, challenge, outcome, tech_json, summary, highlights_json, github_url as github, demo_url as demoUrl, demo_url as demo, show_demo as showDemo, is_in_progress as isInProgress, demo_type as demoType, demo_button_label as demoButtonLabel, demo_platform as demoPlatform, demo_file_format as demoFileFormat, demo_version as demoVersion, demo_file_size as demoFileSize, demo_source as demoSource, demo_dependencies as demoDependencies, installation_guide_title as installationGuideTitle, installation_guide_content as installationGuideContent FROM portfolio_projects");
             $projRows = $projStmt ? $projStmt->fetchAll() : [];
             $projects = array_map(function($p) {
                 $p['tech'] = json_decode($p['tech_json'] ?? '[]');
                 $p['highlights'] = json_decode($p['highlights_json'] ?? '[]');
+                $p['galleryImages'] = json_decode($p['gallery_images_json'] ?? '[]', true) ?: [];
+                $p['architecture'] = json_decode($p['architecture_json'] ?? '[]', true) ?: [];
                 $p['showDemo'] = isset($p['showDemo']) ? ((int)$p['showDemo'] !== 0) : true;
                 $p['isInProgress'] = !empty($p['isInProgress']) && ((int)$p['isInProgress'] !== 0);
                 $p['demoUrl'] = !empty($p['demoUrl']) ? $p['demoUrl'] : '';
@@ -94,7 +96,7 @@ class PortfolioController {
                 $guide = json_decode($p['installationGuideContent'] ?? '', true);
                 $p['installationGuide'] = is_array($guide) ? $guide : [];
                 unset($p['installationGuideTitle'], $p['installationGuideContent']);
-                unset($p['tech_json'], $p['highlights_json']);
+                unset($p['tech_json'], $p['highlights_json'], $p['gallery_images_json'], $p['architecture_json']);
                 return $p;
             }, $projRows);
 

@@ -28,7 +28,7 @@ export function useAdminEntityModals({
   });
   const [projectForm, setProjectForm] = useState({
     title: '', subtitle: '', category: 'web', categoryLabel: 'Full-Stack Web', customCategory: '', categoryBadge: 'Full-Stack Web App',
-    image: '/images/project_gristmill.webp', videoUrl: '', tech: '', summary: '', highlights: '',
+    image: '/images/project_gristmill.webp', videoUrl: '', videoCaptionsUrl: '', galleryImages: '', architecture: '', role: '', challenge: '', outcome: '', tech: '', summary: '', highlights: '',
     github: '', demoType: DEMO_TYPES.NONE, demoButtonLabel: '', demoUrl: '',
     demoPlatform: 'Windows', demoPlatformOther: '', demoFileFormat: '.exe', demoFileFormatOther: '',
     demoVersion: '', demoFileSize: '', demoSource: '', demoDependencies: '',
@@ -161,6 +161,14 @@ export function useAdminEntityModals({
       highlights: typeof projectForm.highlights === 'string'
         ? projectForm.highlights.split('\n').map((s) => s.trim()).filter(Boolean)
         : projectForm.highlights,
+      galleryImages: String(projectForm.galleryImages || '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [url, ...caption] = line.split('|');
+        return { url: url.trim(), caption: caption.join('|').trim() };
+      }),
+      architecture: String(projectForm.architecture || '').split('\n').map((s) => s.trim()).filter(Boolean),
+      role: projectForm.role?.trim() || '',
+      challenge: projectForm.challenge?.trim() || '',
+      outcome: projectForm.outcome?.trim() || '',
       demoType,
       demoPlatform,
       demoFileFormat,

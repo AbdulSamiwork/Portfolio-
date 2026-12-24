@@ -13,5 +13,5 @@
   <!-- Glowing Cyan Border -->
   <rect x="5" y="5" width="90" height="90" rx="22" fill="none" stroke="url(#cyanGrad)" stroke-width="6" filter="url(#glow)" />
   <!-- Initial Badge AS -->
-  <text x="50" y="65" font-family="'Outfit', 'Inter', system-ui, sans-serif" font-weight="900" font-size="46" fill="url(#cyanGrad)" text-anchor="middle" letter-spacing="-1">AS</text>
+  <text x="50" y="65" font-family="'DM Sans', 'Inter', system-ui, sans-serif" font-weight="900" font-size="46" fill="url(#cyanGrad)" text-anchor="middle" letter-spacing="-1">AS</text>
 </svg>

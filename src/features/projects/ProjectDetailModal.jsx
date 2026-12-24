@@ -47,7 +47,7 @@ export default function ProjectDetailModal({ project, onClose }) {
     };
 
     const domain = window.location.origin;
-    const projectUrl = `${domain}/?project=${encodeURIComponent(project.id)}`;
+    const projectUrl = `${domain}/projects/${encodeURIComponent(project.id)}`;
     const projectImage = project.image 
       ? (project.image.startsWith('http') ? project.image : `${domain}${project.image}`) 
       : `${domain}/images/og-preview.png`;
@@ -116,9 +116,9 @@ export default function ProjectDetailModal({ project, onClose }) {
   })();
   const galleryImages = Array.isArray(project.galleryImages) ? project.galleryImages.filter((item) => item && typeof item.url === 'string' && item.url.startsWith('https://')) : [];
   const mediaItems = [
+    ...(hasCloudinaryVideo ? [{ type: 'video', url: project.videoUrl, caption: 'Project video' }] : []),
     ...(project.image ? [{ type: 'image', url: project.image, caption: 'Cover image' }] : []),
     ...galleryImages.map((item) => ({ type: 'image', url: item.url, caption: item.caption || 'Project screenshot' })),
-    ...(hasCloudinaryVideo ? [{ type: 'video', url: project.videoUrl, caption: 'Project video' }] : []),
   ];
   const currentMedia = mediaItems[Math.min(activeMedia, Math.max(0, mediaItems.length - 1))];
   const architecture = Array.isArray(project.architecture) ? project.architecture.filter(Boolean) : [];

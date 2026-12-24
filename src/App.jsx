@@ -17,6 +17,7 @@ import Certifications from './features/certifications/Certifications';
 import Testimonials from './features/testimonials/Testimonials';
 import Contact from './features/contact/Contact';
 import ProjectInstallationGuide from './features/projects/ProjectInstallationGuide.jsx';
+import ProjectDetailPage from './features/projects/ProjectDetailPage.jsx';
 
 // Code-Split Overlays & Heavy Modals (Loaded On-Demand for Blazing Fast Initial Load)
 const AdminModal = lazy(() => import('./features/admin/AdminModal'));
@@ -25,14 +26,17 @@ const ResumeModal = lazy(() => import('./features/resume/ResumeModal'));
 
 function MainContent() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [routePath, setRoutePath] = useState(() => window.location.pathname);
   const { setIsAdminOpen } = usePortfolio();
-  const installMatch = window.location.pathname.match(/^\/projects\/([^/]+)\/install\/?$/i);
+  const installMatch = routePath.match(/^\/projects\/([^/]+)\/install\/?$/i);
+  const projectMatch = routePath.match(/^\/projects\/([^/]+)\/?$/i);
 
   // Scroll reveal animations observer
   useScrollReveal();
 
   useEffect(() => {
     const handleRouteCheck = () => {
+      setRoutePath(window.location.pathname);
       const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
       const hash = window.location.hash.toLowerCase().replace(/\/+$/, '');
       if (path === '/sami' || hash === '#sami' || hash === '#/sami') {
@@ -54,6 +58,12 @@ function MainContent() {
     let routeSlug = installMatch[1];
     try { routeSlug = decodeURIComponent(routeSlug); } catch { /* retain encoded path segment */ }
     return <ProjectInstallationGuide routeSlug={routeSlug} />;
+  }
+
+  if (projectMatch) {
+    let routeSlug = projectMatch[1];
+    try { routeSlug = decodeURIComponent(routeSlug); } catch { /* retain encoded path segment */ }
+    return <ProjectDetailPage routeSlug={routeSlug} />;
   }
 
   return (

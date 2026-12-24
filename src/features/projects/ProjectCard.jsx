@@ -78,7 +78,7 @@ export default function ProjectCard({
         <button
           onClick={() => onOpenDetails(project)}
           className="absolute top-3 right-3 bg-slate-950/80 border border-white/20 hover:border-white/40 rounded-full min-w-[36px] min-h-[36px] w-9 h-9 flex items-center justify-center text-slate-300 hover:text-white hover:scale-110 active:scale-90 backdrop-blur-md transition-all duration-200 cursor-pointer shadow-md z-10"
-          title="View Architecture Details"
+          title="Open project case study"
         >
           <Info size={16} />
         </button>
@@ -150,7 +150,7 @@ export default function ProjectCard({
             <button
               onClick={() => onOpenDetails(project)}
               className="min-w-[40px] min-h-[40px] rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-              title="Full Project Specs"
+              title="Open full project case study"
             >
               <Info size={15} />
             </button>

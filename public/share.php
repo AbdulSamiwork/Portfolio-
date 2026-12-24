@@ -3,7 +3,7 @@
  * Dynamic Open Graph & Social Share Gateway for Abdul Sami Portfolio
  * Generates dynamic Open Graph (OG) and Twitter Card tags for social media crawlers
  * (WhatsApp, Twitter/X, Facebook, LinkedIn, Telegram, Discord).
- * Automatically redirects real users to the React SPA with the target project modal open.
+ * Automatically redirects real users to the React project case-study page.
  */
 
 // Base site configuration
@@ -121,7 +121,7 @@ $metaTitle = $escape($project ? $project['title'] : $defaultTitle);
 $metaDesc = $escape($project ? $project['description'] : $defaultDesc);
 $metaImage = $escape($project ? $socialImage($project['image']) : $defaultImage);
 $targetUrl = !empty($projectId) 
-    ? $siteDomain . "/?project=" . rawurlencode($projectId) 
+    ? $siteDomain . "/projects/" . rawurlencode($projectId)
     : $siteDomain . "/";
 
 // Detect if visitor is a social bot crawler

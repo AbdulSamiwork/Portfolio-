@@ -19,7 +19,11 @@
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Discordbot|SkypeUriPreview) [NC]
   RewriteRule ^$ share.php?id=%1 [L]
 
-  # Pretty URL for sharing: /project/:id for social crawlers
+  # Project case-study pages: supply dynamic metadata to social crawlers.
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Discordbot|SkypeUriPreview) [NC]
+  RewriteRule ^projects/([^/]+)/?$ share.php?id=$1 [L]
+
+  # Legacy pretty URL for sharing: /project/:id for social crawlers.
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Discordbot|SkypeUriPreview) [NC]
   RewriteRule ^project/([^/]+)/?$ share.php?id=$1 [L]
 

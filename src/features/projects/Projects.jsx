@@ -95,14 +95,9 @@ export default function Projects() {
   }, [projects]);
 
   const handleSelectProject = (project) => {
-    setSelectedProject(project);
-    if (project?.id) {
-      window.history.replaceState(
-        {},
-        '',
-        `${window.location.pathname}?project=${encodeURIComponent(project.id)}`
-      );
-    }
+    if (!project?.id) return;
+    window.history.pushState({}, '', `/projects/${encodeURIComponent(project.id)}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   const handleCloseModal = () => {
